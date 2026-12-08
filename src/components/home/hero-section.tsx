@@ -2,21 +2,19 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { Typewriter } from "../ui/typewriter";
 import { videosSectionId } from "@/lib/content/homepage";
 import { scrollToElement } from "@/components/home/scroll-handler";
 import { useHeroVisibility } from "@/components/hero-visibility";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 
-const heroPhoto = "/images/herophoto.jpg";
 const heroVideo = "/videos/hero.mp4";
+const heroVideoMobile = "/videos/hero-mobile.mp4";
 
 export function HeroSection() {
   const t = useTranslations();
   const prefersReducedMotion = usePrefersReducedMotion();
-  const entranceY = prefersReducedMotion ? 0 : 30;
+  const entranceY = prefersReducedMotion ? 0 : 24;
   const sectionRef = useRef<HTMLElement>(null);
   const { setHeroVisibility } = useHeroVisibility();
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -28,8 +26,7 @@ export function HeroSection() {
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-    if (prefersReducedMotion || !window.matchMedia("(min-width: 768px)").matches)
-      video.pause();
+    if (prefersReducedMotion) video.pause();
     else video.play().catch(() => {});
   }, [prefersReducedMotion]);
 
@@ -59,37 +56,27 @@ export function HeroSection() {
     };
   }, [setHeroVisibility]);
 
+  const rise = (delay: number) => ({
+    initial: { opacity: 0, y: entranceY },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 1, delay, ease: [0.22, 1, 0.36, 1] as const }
+  });
+
   return (
     <section
       ref={sectionRef}
-      className='relative h-[100svh] w-full overflow-hidden md:min-h-[560px]'
+      className='relative h-[100svh] min-h-[560px] w-full overflow-hidden'
     >
-      {/* Phones: the full-bleed portrait, face centred in the frame. The
-          scrims darken behind the text, then the stack fades out at the
-          bottom into the shared sky. */}
-      <div className='hero-media md:hidden'>
-        <Image
-          src={heroPhoto}
-          alt='Portrait of Or Barak'
-          fill
-          priority
-          // Cover scales the 16:9 photo to a portrait phone's height (~4
-          // screen widths). Desktop never shows it, so it asks for the
-          // smallest variant there.
-          sizes='(max-width: 767px) 400vw, 1px'
-          className='object-cover object-[51%_30%]'
-        />
-        <div aria-hidden className='hero-scrim-fall' />
-      </div>
-
-      {/* Desktop: the full-bleed road-trip loop. Its only source is gated to
-          md+, so phones never download it. The poster (first frame) is a CSS
-          background rather than poster=, which would be fetched even while
-          hidden; the swap to motion is seamless. */}
-      <div className='hero-media hidden md:block'>
+      {/* Full-bleed loop: a 9:16 cut for phones, 16:9 for everything wider.
+          Each <source> is gated by media, so a device downloads only its
+          own. The poster (first frame of each cut) is a CSS background per
+          breakpoint rather than poster=, which can't vary by screen; the swap
+          to motion is seamless. The scrims keep the type legible over bright
+          skies and snow, then the stack fades out into the shared sky. */}
+      <div className='hero-media'>
         <video
           ref={videoRef}
-          className='absolute inset-0 h-full w-full bg-[url(/videos/hero-poster.jpg)] bg-cover bg-center object-cover'
+          className='absolute inset-0 h-full w-full bg-[url(/videos/hero-mobile-poster.jpg)] bg-cover bg-center object-cover md:bg-[url(/videos/hero-poster.jpg)]'
           autoPlay={!prefersReducedMotion}
           muted
           loop
@@ -99,130 +86,114 @@ export function HeroSection() {
           onPause={() => setPlaying(false)}
           aria-hidden
         >
+          <source
+            src={heroVideoMobile}
+            type='video/mp4'
+            media='(max-width: 767px)'
+          />
           <source src={heroVideo} type='video/mp4' media='(min-width: 768px)' />
         </video>
-        <div aria-hidden className='hero-scrim-side' />
         <div aria-hidden className='hero-scrim-fall' />
-        <div aria-hidden className='hero-vignette' />
+        <div aria-hidden className='hero-scrim-center' />
       </div>
 
-      {/* Phones: the original text stack */}
-      <div className='relative flex h-full flex-col justify-end px-6 pb-28 sm:px-10 md:hidden'>
-        <div className='flex max-w-[760px] flex-col gap-5'>
-          <motion.div
-            initial={{ opacity: 0, y: entranceY }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-          >
-            <Typewriter className='text-[13px] font-semibold uppercase tracking-[0.22em] text-[#D4AF37]'>
-              {t("home_hero_subtitle")}
-            </Typewriter>
-          </motion.div>
+      {/* A centred title card. The name already sits in the navbar, so the
+          hero carries the line instead of repeating it. */}
+      <div className='relative flex h-full flex-col items-center justify-center px-6 pt-10 text-center'>
+        <motion.div
+          {...rise(0.3)}
+          className='flex items-center gap-4 text-[11px] font-semibold uppercase tracking-[0.34em] text-[#D4AF37] md:gap-5 md:text-[13px]'
+        >
+          <span aria-hidden className='h-px w-8 bg-[#D4AF37]/60 md:w-14' />
+          {t("home_hero_subtitle")}
+          <span aria-hidden className='h-px w-8 bg-[#D4AF37]/60 md:w-14' />
+        </motion.div>
 
-          <motion.h1
-            initial={{ opacity: 0, y: entranceY }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.4 }}
-            className='font-serif text-[46px] leading-none tracking-[-0.01em] text-[#EDE6D8]'
-          >
-            {t.rich("home_hero_headline", {
-              em: (chunks) => (
-                <em className='italic text-[#E8D9B0]'>{chunks}</em>
-              )
-            })}
-          </motion.h1>
+        <motion.h1
+          {...rise(0.5)}
+          className='hero-title mt-6 max-w-[11ch] font-serif text-[52px] leading-[0.98] tracking-[-0.015em] text-[#EDE6D8] sm:text-[68px] md:mt-8 md:max-w-none md:text-[88px] lg:text-[108px]'
+        >
+          {t.rich("home_hero_headline", {
+            em: (chunks) => <em className='italic text-[#E8D9B0]'>{chunks}</em>
+          })}
+        </motion.h1>
 
-          <motion.p
-            initial={{ opacity: 0, y: entranceY }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.55 }}
-            className='font-serif text-[22px] leading-[1.25] text-[#D9D1C2]'
-          >
-            {t("home_hero_goal")}
-          </motion.p>
+        <motion.p
+          {...rise(0.7)}
+          className='hero-title mt-5 max-w-[22ch] text-balance font-serif text-[19px] leading-[1.35] text-[#D9D1C2] md:mt-6 md:max-w-none md:text-[24px]'
+        >
+          {t("home_hero_goal")}
+        </motion.p>
 
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.8, delay: 0.85 }}
-            className='text-[13px] tracking-[0.12em] text-[#9C9588]'
-          >
-            {t("home_hero_subtitle_detail")}
-          </motion.p>
-        </div>
+        <motion.button
+          {...rise(0.9)}
+          type='button'
+          onClick={() => scrollToElement(videosSectionId)}
+          className='mt-10 rounded-full border border-[#EDE6D8]/35 bg-black/15 px-7 py-3 text-[12px] font-semibold uppercase tracking-[0.24em] text-[#EDE6D8] backdrop-blur-sm transition-colors hover:border-[#D4AF37] hover:text-[#D4AF37] touch-manipulation md:mt-12'
+        >
+          {t("home_hero_cta")}
+        </motion.button>
       </div>
 
-      {/* Desktop: the video leads, the name and one line */}
-      <div className='relative hidden h-full flex-col justify-end pb-[9%] pl-[72px] pr-10 md:flex'>
-        <div className='flex flex-col gap-5'>
-          <motion.div
-            initial={{ opacity: 0, y: entranceY }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, delay: 0.3 }}
-          >
-            <Typewriter className='text-[14px] font-semibold uppercase tracking-[0.28em] text-[#D4AF37]'>
-              {t("home_hero_subtitle")}
-            </Typewriter>
-          </motion.div>
-
-          <motion.h1
-            initial={{ opacity: 0, y: entranceY }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, delay: 0.5 }}
-            className='hero-name font-serif text-[120px] leading-[0.92] tracking-[-0.02em] text-[#EDE6D8] lg:text-[152px]'
-          >
-            {t("home_hero_name")}
-          </motion.h1>
-        </div>
-      </div>
+      {/* Scroll cue: a thin line with a light running down it */}
+      <motion.button
+        type='button'
+        aria-label='Scroll to films'
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 1, delay: 1.4 }}
+        onClick={() => scrollToElement(videosSectionId)}
+        className='absolute bottom-6 left-1/2 flex h-14 w-8 -translate-x-1/2 justify-center touch-manipulation md:bottom-8'
+      >
+        <span className='relative h-full w-px overflow-hidden bg-white/20'>
+          {!prefersReducedMotion && (
+            <motion.span
+              className='absolute left-0 top-0 h-1/3 w-px bg-[#EDE6D8]'
+              animate={{ y: ["-100%", "300%"] }}
+              transition={{
+                duration: 2,
+                repeat: Infinity,
+                ease: "easeInOut",
+                repeatDelay: 0.4
+              }}
+            />
+          )}
+        </span>
+      </motion.button>
 
       {/* WCAG 2.2.2: motion longer than five seconds needs a pause */}
       <motion.button
         type='button'
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.8, delay: 1.2 }}
+        transition={{ duration: 0.8, delay: 1.4 }}
         onClick={togglePlayback}
-        aria-label={playing ? "Pause background video" : "Play background video"}
-        className='absolute bottom-10 right-10 hidden h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-black/20 text-white/75 backdrop-blur-sm transition-colors hover:border-[#D4AF37]/70 hover:text-[#D4AF37] touch-manipulation md:flex'
+        aria-label={
+          playing ? "Pause background video" : "Play background video"
+        }
+        className='absolute bottom-6 right-5 flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/20 text-white/70 backdrop-blur-sm transition-colors hover:border-[#D4AF37]/70 hover:text-[#D4AF37] touch-manipulation md:bottom-8 md:right-10'
       >
         {playing ? (
-          <svg viewBox='0 0 16 16' className='h-3.5 w-3.5' fill='currentColor' aria-hidden>
+          <svg
+            viewBox='0 0 16 16'
+            className='h-3 w-3'
+            fill='currentColor'
+            aria-hidden
+          >
             <rect x='3' y='2' width='3.5' height='12' rx='1' />
             <rect x='9.5' y='2' width='3.5' height='12' rx='1' />
           </svg>
         ) : (
-          <svg viewBox='0 0 16 16' className='ml-0.5 h-3.5 w-3.5' fill='currentColor' aria-hidden>
+          <svg
+            viewBox='0 0 16 16'
+            className='ml-0.5 h-3 w-3'
+            fill='currentColor'
+            aria-hidden
+          >
             <path d='M4 2.5v11a1 1 0 0 0 1.5.86l9-5.5a1 1 0 0 0 0-1.72l-9-5.5A1 1 0 0 0 4 2.5Z' />
           </svg>
         )}
       </motion.button>
-
-      {/* Scroll Indicator */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 1, delay: 1.2 }}
-        className='absolute bottom-6 left-1/2 -translate-x-1/2 cursor-pointer touch-manipulation md:bottom-10'
-        onClick={() => scrollToElement(videosSectionId)}
-      >
-        <motion.div
-          animate={{ y: [0, 10, 0] }}
-          transition={{ duration: 2, repeat: Infinity }}
-          className='flex flex-col items-center gap-2'
-        >
-          <span className='text-white/70 text-xs sm:text-sm md:text-base'>
-            Scroll
-          </span>
-          <div className='w-5 h-8 sm:w-6 sm:h-10 border-2 border-white/30 rounded-full flex items-start justify-center p-1.5 sm:p-2'>
-            <motion.div
-              animate={{ y: [0, 12, 0] }}
-              transition={{ duration: 2, repeat: Infinity }}
-              className='w-1 h-1.5 sm:h-2 bg-white/70 rounded-full'
-            />
-          </div>
-        </motion.div>
-      </motion.div>
     </section>
   );
 }
