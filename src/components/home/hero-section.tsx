@@ -97,42 +97,27 @@ export function HeroSection() {
         <div aria-hidden className='hero-scrim-center' />
       </div>
 
-      {/* A centred title card. The name already sits in the navbar, so the
-          hero carries the line instead of repeating it. */}
+      {/* The video leads: only the role and one line, centred. The name
+          already sits in the navbar; screen readers get it in the h1. */}
       <div className='relative flex h-full flex-col items-center justify-center px-6 pt-10 text-center'>
-        <motion.div
-          {...rise(0.3)}
-          className='flex items-center gap-4 text-[11px] font-semibold uppercase tracking-[0.34em] text-[#D4AF37] md:gap-5 md:text-[13px]'
-        >
-          <span aria-hidden className='h-px w-8 bg-[#D4AF37]/60 md:w-14' />
-          {t("home_hero_subtitle")}
-          <span aria-hidden className='h-px w-8 bg-[#D4AF37]/60 md:w-14' />
-        </motion.div>
-
         <motion.h1
-          {...rise(0.5)}
-          className='hero-title mt-6 max-w-[11ch] font-serif text-[52px] leading-[0.98] tracking-[-0.015em] text-[#EDE6D8] sm:text-[68px] md:mt-8 md:max-w-none md:text-[88px] lg:text-[108px]'
+          {...rise(0.4)}
+          className='hero-title flex items-center gap-3 whitespace-nowrap font-sans text-[12px] font-semibold uppercase tracking-[0.3em] text-[#D4AF37] md:gap-6 md:text-[17px] md:tracking-[0.38em]'
         >
-          {t.rich("home_hero_headline", {
-            em: (chunks) => <em className='italic text-[#E8D9B0]'>{chunks}</em>
-          })}
+          <span aria-hidden className='h-px w-6 bg-[#D4AF37]/60 md:w-20' />
+          <span>
+            <span className='sr-only'>{t("home_hero_name")}, </span>
+            {t("home_hero_subtitle")}
+          </span>
+          <span aria-hidden className='h-px w-6 bg-[#D4AF37]/60 md:w-20' />
         </motion.h1>
 
         <motion.p
-          {...rise(0.7)}
-          className='hero-title mt-5 max-w-[22ch] text-balance font-serif text-[19px] leading-[1.35] text-[#D9D1C2] md:mt-6 md:max-w-none md:text-[24px]'
+          {...rise(0.6)}
+          className='hero-title mt-5 max-w-[20ch] text-balance font-serif text-[24px] leading-[1.3] text-[#EDE6D8] md:mt-7 md:max-w-none md:text-[36px]'
         >
           {t("home_hero_goal")}
         </motion.p>
-
-        <motion.button
-          {...rise(0.9)}
-          type='button'
-          onClick={() => scrollToElement(videosSectionId)}
-          className='mt-10 rounded-full border border-[#EDE6D8]/35 bg-black/15 px-7 py-3 text-[12px] font-semibold uppercase tracking-[0.24em] text-[#EDE6D8] backdrop-blur-sm transition-colors hover:border-[#D4AF37] hover:text-[#D4AF37] touch-manipulation md:mt-12'
-        >
-          {t("home_hero_cta")}
-        </motion.button>
       </div>
 
       {/* Scroll cue: a thin line with a light running down it */}

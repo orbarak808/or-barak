@@ -18,6 +18,7 @@ import {
 } from "@/lib/content/photography";
 import { featuredVideos, videographyVideos } from "@/lib/content/videography";
 import { VideoRole } from "@/lib/enums/video-role.enum";
+import Image from "next/image";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
@@ -116,8 +117,17 @@ export default async function Home() {
         <section
           id='about'
           data-sky='about'
-          className='scroll-mt-14 sm:scroll-mt-16'
+          className='relative isolate scroll-mt-14 sm:scroll-mt-16'
         >
+          <div aria-hidden className='about-backdrop'>
+            <Image
+              src='/images/herophoto.jpg'
+              alt=''
+              fill
+              sizes='100vw'
+              className='object-cover object-[51%_30%] md:object-[55%_30%]'
+            />
+          </div>
           <Container size='narrow' className='py-12 md:py-16 lg:py-20'>
             <div className='max-w-2xl mx-auto space-y-8 sm:space-y-10'>
               <SectionHeading title={t("home_about_title")} />
