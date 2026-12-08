@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Typewriter } from "../ui/typewriter";
 import { videosSectionId } from "@/lib/content/homepage";
@@ -10,7 +9,9 @@ import { scrollToElement } from "@/components/home/scroll-handler";
 import { useHeroVisibility } from "@/components/hero-visibility";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 
-const heroPhoto = "/images/herophoto.jpg";
+const heroVideo = "/videos/hero.mp4";
+const heroVideoPortrait = "/videos/hero-portrait.mp4";
+const heroPoster = "/videos/hero-poster.jpg";
 
 export function HeroSection() {
   const t = useTranslations();
@@ -18,6 +19,25 @@ export function HeroSection() {
   const entranceY = prefersReducedMotion ? 0 : 30;
   const sectionRef = useRef<HTMLElement>(null);
   const { setHeroVisibility } = useHeroVisibility();
+  const videoRef = useRef<HTMLVideoElement>(null);
+  // Mirrors the element's own play/pause events, so the button stays true
+  // even when the browser blocks or pauses playback on its own
+  const [playing, setPlaying] = useState(false);
+
+  // Reduced motion: hold on the poster frame until the visitor presses play
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (prefersReducedMotion) video.pause();
+    else video.play().catch(() => {});
+  }, [prefersReducedMotion]);
+
+  const togglePlayback = useCallback(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) video.play().catch(() => {});
+    else video.pause();
+  }, []);
 
   // Report whether the hero is still on screen. The navbar shows the tagline
   // once the hero's bottom edge scrolls up under
@@ -41,34 +61,43 @@ export function HeroSection() {
   return (
     <section
       ref={sectionRef}
-      className='relative h-[100svh] w-full overflow-hidden md:h-[940px]'
+      className='relative h-[100svh] min-h-[560px] w-full overflow-hidden'
     >
-      {/* Full-bleed portrait; on phones the face is centred in the frame.
-          The scrims darken behind the text, then the whole stack fades out
-          at the bottom into the shared sky. */}
+      {/* Full-bleed loop. Phones get a centre-cropped portrait encode (a
+          third of the bytes, and nothing off-screen to decode). The poster is
+          the first frame, so the swap to motion is seamless. The scrims keep
+          the type legible over bright skies and snow, then the whole stack
+          fades out at the bottom into the shared sky. */}
       <div className='hero-media'>
-        <Image
-          src={heroPhoto}
-          alt='Portrait of Or Barak'
-          fill
-          priority
-          // On portrait phones cover scales the 16:9 photo to the screen's
-        // height, so it renders ~1.8x taller-than-wide: about 4 screen widths
-        sizes='(max-width: 767px) 400vw, 100vw'
-          className='object-cover object-[51%_30%] md:object-[62%_30%]'
-        />
+        <video
+          ref={videoRef}
+          className='absolute inset-0 h-full w-full object-cover'
+          poster={heroPoster}
+          autoPlay={!prefersReducedMotion}
+          muted
+          loop
+          playsInline
+          preload='auto'
+          onPlay={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+          aria-hidden
+        >
+          <source src={heroVideoPortrait} type='video/mp4' media='(max-aspect-ratio: 3/4)' />
+          <source src={heroVideo} type='video/mp4' />
+        </video>
         <div aria-hidden className='hero-scrim-side' />
         <div aria-hidden className='hero-scrim-fall' />
+        <div aria-hidden className='hero-vignette' />
       </div>
 
-      <div className='relative flex h-full flex-col justify-end px-6 pb-28 sm:px-10 md:justify-center md:pb-[6%] md:pl-[72px] md:pr-10'>
-        <div className='flex max-w-[760px] flex-col gap-5 md:gap-7'>
+      <div className='relative flex h-full flex-col justify-end px-6 pb-32 sm:px-10 md:pb-[9%] md:pl-[72px] md:pr-10'>
+        <div className='flex flex-col gap-4 md:gap-5'>
           <motion.div
             initial={{ opacity: 0, y: entranceY }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
+            transition={{ duration: 0.9, delay: 0.3 }}
           >
-            <Typewriter className='text-[13px] font-semibold uppercase tracking-[0.22em] text-[#D4AF37]'>
+            <Typewriter className='text-[13px] font-semibold uppercase tracking-[0.28em] text-[#D4AF37] md:text-[14px]'>
               {t("home_hero_subtitle")}
             </Typewriter>
           </motion.div>
@@ -76,45 +105,35 @@ export function HeroSection() {
           <motion.h1
             initial={{ opacity: 0, y: entranceY }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.4 }}
-            className='font-serif text-[46px] leading-none tracking-[-0.01em] text-[#EDE6D8] md:text-[72px] lg:text-[92px]'
+            transition={{ duration: 1, delay: 0.5 }}
+            className='hero-name font-serif text-[64px] leading-[0.92] tracking-[-0.02em] text-[#EDE6D8] sm:text-[88px] md:text-[120px] lg:text-[152px]'
           >
-            {t.rich("home_hero_headline", {
-              em: (chunks) => (
-                <em className='italic text-[#E8D9B0]'>{chunks}</em>
-              )
-            })}
+            {t("home_hero_name")}
           </motion.h1>
-
-          <motion.p
-            initial={{ opacity: 0, y: entranceY }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.55 }}
-            className='font-serif text-[22px] leading-[1.25] text-[#D9D1C2] md:text-[34px]'
-          >
-            {t("home_hero_goal")}
-          </motion.p>
-
-          <motion.p
-            initial={{ opacity: 0, y: entranceY }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.7 }}
-            // Phones skip the paragraph so the face keeps the upper half
-            className='hidden max-w-[520px] text-[17px] leading-[1.65] text-[#B5AD9F] md:block'
-          >
-            {t("home_hero_description")}
-          </motion.p>
-
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.8, delay: 0.85 }}
-            className='text-[13px] tracking-[0.12em] text-[#9C9588]'
-          >
-            {t("home_hero_subtitle_detail")}
-          </motion.p>
         </div>
       </div>
+
+      {/* WCAG 2.2.2: motion longer than five seconds needs a pause */}
+      <motion.button
+        type='button'
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.8, delay: 1.2 }}
+        onClick={togglePlayback}
+        aria-label={playing ? "Pause background video" : "Play background video"}
+        className='absolute bottom-6 right-6 flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-black/20 text-white/75 backdrop-blur-sm transition-colors hover:border-[#D4AF37]/70 hover:text-[#D4AF37] touch-manipulation md:bottom-10 md:right-10'
+      >
+        {playing ? (
+          <svg viewBox='0 0 16 16' className='h-3.5 w-3.5' fill='currentColor' aria-hidden>
+            <rect x='3' y='2' width='3.5' height='12' rx='1' />
+            <rect x='9.5' y='2' width='3.5' height='12' rx='1' />
+          </svg>
+        ) : (
+          <svg viewBox='0 0 16 16' className='ml-0.5 h-3.5 w-3.5' fill='currentColor' aria-hidden>
+            <path d='M4 2.5v11a1 1 0 0 0 1.5.86l9-5.5a1 1 0 0 0 0-1.72l-9-5.5A1 1 0 0 0 4 2.5Z' />
+          </svg>
+        )}
+      </motion.button>
 
       {/* Scroll Indicator */}
       <motion.div
