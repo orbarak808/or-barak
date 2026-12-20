@@ -1,3 +1,5 @@
+import { SHOW_LIBRARY } from "./homepage";
+
 /**
  * Stops for the landing page's shared sky (AtmosphereSky). Each landing
  * section declares which stop it belongs to with data-sky="<id>"; the sky
@@ -29,12 +31,20 @@ export interface SkyStop {
 // second light is the same colour, much fainter and wider, as a halo.
 const sky: SkyStop["sky"] = ["#070607", "#060506", "#050405"];
 
-export const skyStops: SkyStop[] = [
+const allStops: SkyStop[] = [
   {
     id: "hero",
     sky,
     g1: ["#E8B878", 0.1, 50, 100, 60, 40],
     g2: ["#E8B878", 0.03, 50, 100, 96, 64]
+  },
+  {
+    // Between the hero's low glow and the films' high one: a soft light
+    // mid-page, slightly to the side of the list
+    id: "library",
+    sky,
+    g1: ["#E8B878", 0.09, 40, 45, 48, 42],
+    g2: ["#E8B878", 0.03, 40, 45, 76, 66]
   },
   {
     id: "films",
@@ -61,3 +71,8 @@ export const skyStops: SkyStop[] = [
     g2: ["#D4AF37", 0.03, 50, 100, 100, 90]
   }
 ];
+
+/** The stops in page order; the library's only while the Library switch is on */
+export const skyStops: SkyStop[] = allStops.filter(
+  (stop) => stop.id !== "library" || SHOW_LIBRARY
+);

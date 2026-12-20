@@ -85,15 +85,19 @@ const Carousel = React.forwardRef<
 
     const handleKeyDown = React.useCallback(
       (event: React.KeyboardEvent<HTMLDivElement>) => {
+        // Right to left, the left arrow moves forward
+        const rtl = opts?.direction === "rtl";
         if (event.key === "ArrowLeft") {
           event.preventDefault();
-          scrollPrev();
+          if (rtl) scrollNext();
+          else scrollPrev();
         } else if (event.key === "ArrowRight") {
           event.preventDefault();
-          scrollNext();
+          if (rtl) scrollPrev();
+          else scrollNext();
         }
       },
-      [scrollPrev, scrollNext]
+      [scrollPrev, scrollNext, opts?.direction]
     );
 
     React.useEffect(() => {

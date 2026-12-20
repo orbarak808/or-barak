@@ -32,6 +32,8 @@ interface VideoCardProps {
    * the card doesn't animate twice
    */
   entrance?: boolean;
+  /** At the top of the page: load the thumbnail right away */
+  eager?: boolean;
 }
 
 export function VideoCard({
@@ -41,7 +43,8 @@ export function VideoCard({
   showTitle = false,
   onClick,
   className,
-  entrance = true
+  entrance = true,
+  eager = false
 }: VideoCardProps) {
   const isYouTube = isYouTubeUrl(video.url);
   const youtubeId = isYouTube ? getYouTubeVideoId(video.url) : null;
@@ -76,9 +79,25 @@ export function VideoCard({
         // 16:9 matches YouTube thumbnails exactly, so object-cover never crops
         "group relative cursor-pointer overflow-hidden rounded-lg border border-zinc-800 bg-black transition-all duration-300 hover:border-zinc-600 hover:shadow-xl",
         "aspect-video",
+        onClick &&
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-black",
         className
       )}
       onClick={onClick}
+      // A playable card is a button for the keyboard and screen readers too
+      {...(onClick
+        ? {
+            role: "button",
+            tabIndex: 0,
+            "aria-label": `Play ${video.title}`,
+            onKeyDown: (event: React.KeyboardEvent) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                onClick();
+              }
+            }
+          }
+        : {})}
     >
       <div className="relative h-full w-full overflow-hidden bg-zinc-900">
         {thumbnailSrc ? (
@@ -87,6 +106,7 @@ export function VideoCard({
               src={thumbnailSrc}
               alt={video.title}
               fill
+              loading={eager ? "eager" : undefined}
               className="object-cover transition-transform duration-700 group-hover:scale-110"
               sizes={
                 size === "large"

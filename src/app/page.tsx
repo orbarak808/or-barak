@@ -2,13 +2,15 @@ import { AtmosphereSky } from "@/components/atmosphere-sky";
 import Contact from "@/components/contact";
 import Footer from "@/components/footer";
 import { HeroSection } from "@/components/home";
-import { FeaturedFilms } from "@/components/home/featured-films";
+import { ComingSoonFilms } from "@/components/films/coming-soon-films";
+import { FilmSeriesBlock } from "@/components/films/film-series";
+import { VideoCarousel } from "@/components/videography/video-carousel";
 import { ViewMoreButton } from "@/components/home/view-more-button";
 import {
   SectionHeading,
-  headingEm,
   textLinkClasses
 } from "@/components/home/section-heading";
+import { LibrarySection } from "@/components/library/library-section";
 import { ImageGallery } from "@/components/photography/image-gallery";
 import { Container } from "@/components/ui/container";
 import { Reveal, ScrollRevealProvider } from "@/components/ui/scroll-reveal";
@@ -16,17 +18,17 @@ import {
   featuredPhotos,
   getAllPhotographyImages
 } from "@/lib/content/photography";
-import { featuredVideos, videographyVideos } from "@/lib/content/videography";
-import { VideoRole } from "@/lib/enums/video-role.enum";
+import {
+  comingSoonFilms,
+  directedFilmedAndEdited,
+  seriesViews
+} from "@/lib/content/videography";
+import { getFeaturedPiece, getLibrary } from "@/lib/library/loader";
+import { SHOW_LIBRARY, librarySectionId } from "@/lib/content/homepage";
 import Image from "next/image";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
-// "All films" are the ones Or directed, filmed and edited; producer and crew
-// work is listed under Selected Credits
-const filmCount = videographyVideos.filter(
-  (video) => video.role === VideoRole.Directed_Filmed_Edited
-).length;
 const photoCount = getAllPhotographyImages().length;
 
 export default async function Home() {
@@ -49,6 +51,17 @@ export default async function Home() {
           <HeroSection />
         </section>
 
+        {/* The Library switch: src/lib/content/homepage.ts */}
+        {SHOW_LIBRARY && (
+        <section
+          id={librarySectionId}
+          data-sky='library'
+          className='relative isolate scroll-mt-14 sm:scroll-mt-16'
+        >
+          <LibrarySection collections={getLibrary()} featured={getFeaturedPiece()} />
+        </section>
+        )}
+
         <section
           id='videography'
           data-sky='films'
@@ -63,32 +76,44 @@ export default async function Home() {
             className='cinema-curtain cinema-curtain--right'
           />
           <Container className='py-12 md:py-16 lg:py-20'>
-            <div className='relative max-w-7xl mx-auto space-y-10 md:space-y-12'>
-              <div className='space-y-5'>
-                <SectionHeading
-                  eyebrow={t("videography_subtitle")}
-                  title={t.rich("home_films_heading", { em: headingEm })}
-                />
-                <Reveal>
-                  <p className='max-w-2xl text-base leading-[1.65] text-[#B5AD9F]'>
-                    {t("videography_description")}
-                  </p>
-                </Reveal>
+            <div className='relative max-w-7xl mx-auto'>
+              {/* The announcement: each series of locked films, numbered
+                as episodes. Locked films reach the browser as title and
+                poster only (src/lib/content/videography.ts). */}
+              <div className='space-y-16 md:space-y-20'>
+                {seriesViews.map((series) => (
+                  <FilmSeriesBlock key={series.slug} series={series} />
+                ))}
+                {comingSoonFilms.length > 0 && (
+                  <ComingSoonFilms films={comingSoonFilms} />
+                )}
               </div>
-              <FeaturedFilms videos={featuredVideos} />
+
+              {/* Quieter: released films in a carousel, playable */}
+              {directedFilmedAndEdited.length > 0 && (
+                <div className='mt-16 space-y-8 border-t border-[#2A2520] pt-12 md:mt-24 md:pt-16'>
+                  <SectionHeading
+                    size='sm'
+                    title={t("films_earlier_work")}
+                    aside={
+                      <Link
+                        href='/videography'
+                        className={`${textLinkClasses} inline-flex min-h-11 items-end`}
+                      >
+                        {t("films_all_link")}
+                      </Link>
+                    }
+                  />
+                  <Reveal>
+                    <VideoCarousel
+                      videos={directedFilmedAndEdited}
+                      label={t("films_earlier_work")}
+                      compact
+                    />
+                  </Reveal>
+                </div>
+              )}
             </div>
-            {/* The way deeper: one clear primary action, credits beside it */}
-            <Reveal className='mt-12 flex flex-col items-stretch gap-5 sm:flex-row sm:items-center sm:justify-center sm:gap-8'>
-              <ViewMoreButton href='/videography'>
-                {t("home_videography_view_all")} ({filmCount})
-              </ViewMoreButton>
-              <Link
-                href='/videography#credits'
-                className={`${textLinkClasses} self-center`}
-              >
-                {t("home_videography_credits")}
-              </Link>
-            </Reveal>
           </Container>
         </section>
 

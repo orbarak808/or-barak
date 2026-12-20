@@ -7,6 +7,7 @@ import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
 import { OutsideLanding } from "@/components/outside-landing";
 import { HeroVisibilityProvider } from "@/components/hero-visibility";
+import { HideInWatchMode } from "@/components/story/hide-on-story";
 import { SITE_URL, pageMetadata } from "@/lib/metadata";
 
 import "./globals.css";
@@ -56,12 +57,18 @@ export default async function RootLayout({
       <body className='antialiased bg-[#060506] text-foreground overflow-x-clip'>
         <NextIntlClientProvider messages={messages} locale={locale}>
           <HeroVisibilityProvider>
-            <Navbar />
+            <HideInWatchMode>
+              <Navbar />
+            </HideInWatchMode>
             <main className='min-h-screen pt-14 sm:pt-16 overflow-x-clip max-w-full'>
               {children}
             </main>
             <OutsideLanding>
-              <Footer />
+              <HideInWatchMode>
+                {/* Positioned, so it paints above the story player's
+                    fixed media stage on phones */}
+                <Footer className='relative' />
+              </HideInWatchMode>
             </OutsideLanding>
           </HeroVisibilityProvider>
         </NextIntlClientProvider>

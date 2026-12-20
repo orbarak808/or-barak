@@ -4,9 +4,18 @@ export interface VideoItem {
   role: VideoRole;
   title: string;
   url: string;
-  featured?: boolean;
-  /** Shown beside the title in the landing page's featured captions, e.g. "Short Film" */
+  /** e.g. "Short Film" */
   category?: string;
+  /**
+   * Held back for a later release: shown as a locked "Coming soon" card,
+   * and the url is stripped on the server so it never reaches the browser.
+   * Remove to release the film.
+   */
+  comingSoon?: boolean;
+  /** Slug of the FilmSeries it belongs to (src/lib/content/videography.ts) */
+  series?: string;
+  /** Local still for a locked card, e.g. "/images/films/magic.jpg" */
+  poster?: string;
   /**
    * Bump when the thumbnail is updated on YouTube — appended as a query param
    * to bust YouTube's CDN cache, which can serve a stale maxresdefault.

@@ -22,6 +22,8 @@ type SectionHeadingProps = {
   align?: "start" | "center";
   /** h1 for a page's own header, h2 for a section within a page */
   as?: "h1" | "h2";
+  /** "sm": a smaller title, for a section whose content leads */
+  size?: "md" | "sm";
   className?: string;
 };
 
@@ -35,6 +37,7 @@ export function SectionHeading({
   aside,
   align = "start",
   as: Heading = "h2",
+  size = "md",
   className
 }: SectionHeadingProps) {
   return (
@@ -55,7 +58,12 @@ export function SectionHeading({
         )}
       >
         {eyebrow && <p className={eyebrowClasses}>{eyebrow}</p>}
-        <Heading className='font-serif text-[44px] leading-[1.05] tracking-[-0.01em] text-[#EDE6D8] md:text-[64px]'>
+        <Heading
+          className={cn(
+            "font-serif leading-[1.05] tracking-[-0.01em] text-[#EDE6D8]",
+            size === "sm" ? "text-[34px] md:text-[44px]" : "text-[44px] md:text-[64px]"
+          )}
+        >
           {title}
         </Heading>
       </div>

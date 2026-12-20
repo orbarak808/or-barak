@@ -1,0 +1,225 @@
+/* Story player ("מילים" and later stories). Logical properties throughout:
+   the story is RTL whatever the site locale. */
+
+.story-root {
+  background: #0c0907;
+  color: #ede3d2;
+  font-family: var(--font-assistant), ui-sans-serif, system-ui, sans-serif;
+}
+
+.story-serif {
+  font-family: var(--font-frank-ruhl), "Frank Ruhl Libre", serif;
+  font-synthesis-weight: none;
+}
+
+.story-letter-font {
+  font-family: var(--font-david-libre), "David Libre", serif;
+  font-synthesis-weight: none;
+}
+
+/* Body text: never justified, generous leading */
+.story-prose {
+  text-align: start;
+  line-height: 1.75;
+}
+
+/* Emphasis from the original's **word**: brighter, not heavier */
+.story-em {
+  color: #fbf4e6;
+}
+.story-paper .story-em {
+  color: #140d07;
+}
+
+/* Listen mode: the active sentence, with a faint gold wash from the right
+   (the start of an RTL line). clone repeats it on every wrapped line. */
+.story-wash {
+  background-image: linear-gradient(
+    to left,
+    rgba(226, 184, 106, 0.17),
+    rgba(226, 184, 106, 0.06) 55%,
+    rgba(226, 184, 106, 0) 100%
+  );
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  border-radius: 3px;
+}
+.story-paper .story-wash {
+  background-image: linear-gradient(
+    to left,
+    rgba(201, 162, 90, 0.3),
+    rgba(201, 162, 90, 0.1) 60%,
+    rgba(201, 162, 90, 0) 100%
+  );
+}
+
+/* The letter: ruled cream paper, slightly turned. --paper-lh is the line
+   height in px so the rules sit under each line. */
+.story-paper {
+  --paper-lh: 34px;
+  --paper-pad: 40px;
+  background-color: #f2e9d8;
+  color: #2b2118;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--paper-lh) - 1px),
+    rgba(43, 33, 24, 0.13) calc(var(--paper-lh) - 1px),
+    rgba(43, 33, 24, 0.13) var(--paper-lh)
+  );
+  background-position: 0 calc(var(--paper-pad) + 3px);
+  background-origin: border-box;
+  padding-block: var(--paper-pad);
+  line-height: var(--paper-lh);
+  rotate: -1deg;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.4) inset,
+    0 18px 50px -12px rgba(0, 0, 0, 0.7),
+    0 4px 14px rgba(0, 0, 0, 0.35);
+}
+.story-paper p + p {
+  margin-block-start: var(--paper-lh);
+}
+@media (min-width: 1024px) {
+  .story-paper {
+    --paper-lh: 37px;
+    --paper-pad: 48px;
+  }
+}
+
+/* The letter line being written: revealed right to left over its duration.
+   --reveal (0..1) is set every frame from the clock. */
+.story-reveal {
+  -webkit-mask-image: linear-gradient(
+    to left,
+    #000 0,
+    #000 calc(var(--reveal, 1) * 100%),
+    transparent calc(var(--reveal, 1) * 100% + 8%)
+  );
+  mask-image: linear-gradient(
+    to left,
+    #000 0,
+    #000 calc(var(--reveal, 1) * 100%),
+    transparent calc(var(--reveal, 1) * 100% + 8%)
+  );
+}
+
+/* Read/Listen on phones: the media stage is fixed behind, the text scrolls
+   over a dark gradient. The first screen lets the picture show. */
+@media (max-width: 1023.98px) {
+  .story-column-bg {
+    background: linear-gradient(
+      to bottom,
+      rgba(12, 9, 7, 0) 0,
+      rgba(12, 9, 7, 0.55) 22svh,
+      rgba(12, 9, 7, 0.84) 46svh,
+      rgba(12, 9, 7, 0.86) 100%
+    );
+  }
+}
+
+/* Placeholder media: a slowly shifting radial gradient in the scene's tone */
+.story-placeholder {
+  position: absolute;
+  inset: -25%;
+  background:
+    radial-gradient(
+      ellipse 42% 38% at 68% 30%,
+      color-mix(in srgb, var(--tone) 70%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 55% 50% at 30% 72%,
+      color-mix(in srgb, var(--tone) 38%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 90% 80% at 50% 50%,
+      color-mix(in srgb, var(--tone) 16%, transparent),
+      transparent 80%
+    );
+  animation: story-placeholder-shift 26s ease-in-out infinite alternate;
+  will-change: transform;
+}
+/* The ambient default: one warm lamp glow, high on the right */
+.story-placeholder[data-ambient] {
+  background:
+    radial-gradient(
+      ellipse 30% 26% at 70% 24%,
+      color-mix(in srgb, var(--tone) 78%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 60% 52% at 66% 30%,
+      color-mix(in srgb, var(--tone) 34%, transparent),
+      transparent 75%
+    ),
+    radial-gradient(
+      ellipse 70% 60% at 30% 80%,
+      rgba(90, 52, 24, 0.35),
+      transparent 75%
+    );
+  animation-duration: 34s;
+}
+@keyframes story-placeholder-shift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-4%, 3%, 0) scale(1.06);
+  }
+  100% {
+    transform: translate3d(3%, -2%, 0) scale(1.02);
+  }
+}
+
+/* Scene motion when no clock is running (Read mode) */
+.story-motion-pushIn {
+  animation: story-push-in 40s linear forwards;
+}
+.story-motion-drift {
+  animation: story-drift 40s linear forwards;
+}
+@keyframes story-push-in {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.08);
+  }
+}
+@keyframes story-drift {
+  from {
+    transform: scale(1.06) translate3d(1.5%, 0.8%, 0);
+  }
+  to {
+    transform: scale(1.06) translate3d(-1.5%, -0.8%, 0);
+  }
+}
+
+/* The title card's lamp */
+.story-lamp {
+  background:
+    radial-gradient(
+      ellipse 38% 34% at 86% 4%,
+      rgba(226, 184, 106, 0.42),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 70% 60% at 82% 0%,
+      rgba(217, 150, 63, 0.18),
+      transparent 75%
+    );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-placeholder,
+  .story-motion-pushIn,
+  .story-motion-drift {
+    animation: none;
+  }
+  .story-reveal {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}

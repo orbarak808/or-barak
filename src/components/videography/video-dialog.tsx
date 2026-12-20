@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import {
   getYouTubeVideoId,
@@ -15,6 +16,9 @@ interface VideoDialogProps {
 }
 
 export function VideoDialog({ video, open, onOpenChange }: VideoDialogProps) {
+  // The card that opened the dialog gets focus back when it closes
+  const opener = useRef<HTMLElement | null>(null);
+
   if (!video) return null;
 
   const isYouTube = isYouTubeUrl(video.url);
@@ -26,6 +30,21 @@ export function VideoDialog({ video, open, onOpenChange }: VideoDialogProps) {
       <DialogContent
         className='max-w-5xl w-full p-0 bg-black border-zinc-800'
         showCloseButton={true}
+        // The title names the film; there is no separate description
+        aria-describedby={undefined}
+        // Focus the dialog, not the player: inside YouTube's frame Escape
+        // never reaches the dialog
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          opener.current = document.activeElement as HTMLElement | null;
+          (event.currentTarget as HTMLElement).focus();
+        }}
+        onCloseAutoFocus={(event) => {
+          if (opener.current?.isConnected) {
+            event.preventDefault();
+            opener.current.focus({ preventScroll: true });
+          }
+        }}
       >
         <DialogTitle className='sr-only'>{video.title}</DialogTitle>
         <div className='aspect-video w-full bg-black'>

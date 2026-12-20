@@ -1,46 +1,99 @@
 import { VideoRole } from "@/lib/enums/video-role.enum";
 import { VideoItem } from "@/lib/types/videography";
 
-// Order matters: the featured grid and the directed carousel both render in
-// file order, so the featured six lead, then the carousel sequence.
+// Order matters: every list renders in file order.
+//
+// comingSoon: held back for a later release. The film shows as a locked
+// card (its local poster and title only); its url never leaves the server.
+// To release one, delete its `comingSoon: true` line.
+//
+// series: the slug of a FilmSeries below. A series lists its films in
+// episode order; each of those films points back at it.
+
+/**
+ * A named series of films, announced together on the homepage. To add one
+ * (e.g. Vol. 2): add an entry here, set `series` on its films, and add its
+ * tagline to src/messages/en.json and he.json under `taglineKey`.
+ */
+export interface FilmSeries {
+  slug: string;
+  /** Kept in English in every language */
+  title: string;
+  /** Kept in English in every language, set in the heading's italic accent */
+  volume: string;
+  /** Message key for the one-line tagline */
+  taglineKey: string;
+  /** Film titles, in episode order */
+  films: string[];
+}
+
+export const filmSeries: FilmSeries[] = [
+  {
+    slug: "road-trip-vol-1",
+    title: "Road Trip",
+    volume: "Vol. 1",
+    taglineKey: "series_road_trip_vol_1_tagline",
+    films: [
+      "Academic Bridge Fellowship",
+      "Nia Therapeutics",
+      "Joe McGovern",
+      "Magic",
+      "Save Cinema",
+      "The Booklady"
+    ]
+  }
+];
+
 export const videographyVideos: VideoItem[] = [
   {
     role: VideoRole.Directed_Filmed_Edited,
     title: "The Booklady",
     url: "https://youtu.be/vOPwA3h1hss",
-    featured: true,
+    comingSoon: true,
+    series: "road-trip-vol-1",
+    poster: "/images/films/the-booklady.jpg",
     category: "Short Film"
   },
   {
     role: VideoRole.Directed_Filmed_Edited,
     title: "Magic",
     url: "https://youtu.be/djaIqqFDX6U",
-    featured: true,
+    comingSoon: true,
+    series: "road-trip-vol-1",
+    poster: "/images/films/magic.jpg",
     category: "Short Film"
   },
   {
     role: VideoRole.Directed_Filmed_Edited,
     title: "Save Cinema",
     url: "https://youtu.be/OxPKrjwFD3w",
-    featured: true
+    comingSoon: true,
+    series: "road-trip-vol-1",
+    poster: "/images/films/save-cinema.jpg"
   },
   {
     role: VideoRole.Directed_Filmed_Edited,
     title: "Joe McGovern",
     url: "https://youtu.be/mUhTr9D3nIk",
-    featured: true
+    comingSoon: true,
+    series: "road-trip-vol-1",
+    poster: "/images/films/joe-mcgovern.jpg"
   },
   {
     role: VideoRole.Directed_Filmed_Edited,
     title: "Nia Therapeutics",
     url: "https://youtu.be/_NRFxVC78-Q",
-    featured: true
+    comingSoon: true,
+    series: "road-trip-vol-1",
+    poster: "/images/films/nia-therapeutics.jpg"
   },
   {
     role: VideoRole.Directed_Filmed_Edited,
     title: "Academic Bridge Fellowship",
     url: "https://youtu.be/Cj4F1seMxMA",
-    featured: true,
+    comingSoon: true,
+    series: "road-trip-vol-1",
+    poster: "/images/films/academic-bridge-fellowship.jpg",
     thumbnailVersion: 2
   },
   {
@@ -251,23 +304,63 @@ export const videographyVideos: VideoItem[] = [
   }
 ];
 
-export const featuredVideos = videographyVideos.filter(
-  (video) => video.featured === true
-);
+/** A locked film as the browser sees it: no url, no YouTube id */
+export interface LockedFilm {
+  title: string;
+  poster: string;
+  /** Its number within its series, from 1 */
+  episode?: number;
+}
 
-export const headProducerVideos = videographyVideos.filter(
+const lock = ({ title, poster }: VideoItem, episode?: number): LockedFilm => {
+  if (!poster) throw new Error(`"${title}" is comingSoon but has no poster`);
+  return episode ? { title, poster, episode } : { title, poster };
+};
+
+/** A series as the browser sees it: its locked films, numbered */
+export interface SeriesView extends Omit<FilmSeries, "films"> {
+  films: LockedFilm[];
+}
+
+export const seriesViews: SeriesView[] = filmSeries.map(({ films, ...series }) => ({
+  ...series,
+  films: films.map((title, index) => {
+    const video = videographyVideos.find((v) => v.title === title);
+    if (!video) throw new Error(`Series ${series.slug} lists "${title}", which is not in videographyVideos`);
+    if (video.series !== series.slug) throw new Error(`"${title}" is listed in ${series.slug} but its series field says ${video.series ?? "nothing"}`);
+    return { video, episode: index + 1 };
+  })
+    // A released film leaves the locked row; it plays under Earlier work
+    .filter(({ video }) => video.comingSoon)
+    .map(({ video, episode }) => lock(video, episode))
+}));
+
+for (const video of videographyVideos) {
+  if (video.series && !filmSeries.some((s) => s.slug === video.series && s.films.includes(video.title))) {
+    throw new Error(`"${video.title}" points at series ${video.series}, which does not list it`);
+  }
+}
+
+/** Locked films outside any series, stripped to title and poster */
+export const comingSoonFilms: LockedFilm[] = videographyVideos
+  .filter((video) => video.comingSoon && !video.series)
+  .map((video) => lock(video));
+
+/** Everything that may reach the browser with its url */
+const releasedVideos = videographyVideos.filter((video) => !video.comingSoon);
+
+export const headProducerVideos = releasedVideos.filter(
   (video) => video.role === VideoRole.Head_Producer
 );
 
-export const executiveProducerVideos = videographyVideos.filter(
+export const executiveProducerVideos = releasedVideos.filter(
   (video) => video.role === VideoRole.Executive_Producer
 );
 
-export const btsPaVideos = videographyVideos.filter(
+export const btsPaVideos = releasedVideos.filter(
   (video) => video.role === VideoRole.BTS_PA
 );
 
-export const directedFilmedAndEdited = videographyVideos.filter(
-  (video) =>
-    video.role === VideoRole.Directed_Filmed_Edited && video.featured !== true
+export const directedFilmedAndEdited = releasedVideos.filter(
+  (video) => video.role === VideoRole.Directed_Filmed_Edited
 );

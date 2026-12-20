@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { useTranslations } from "next-intl";
-import { videosSectionId } from "@/lib/content/homepage";
+import { SHOW_LIBRARY, afterHeroSectionId } from "@/lib/content/homepage";
 import { scrollToElement } from "@/components/home/scroll-handler";
 import { useHeroVisibility } from "@/components/hero-visibility";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
@@ -123,11 +123,11 @@ export function HeroSection() {
       {/* Scroll cue: a thin line with a light running down it */}
       <motion.button
         type='button'
-        aria-label='Scroll to films'
+        aria-label={SHOW_LIBRARY ? "Scroll to the library" : t("hero_scroll_films")}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 1, delay: 1.4 }}
-        onClick={() => scrollToElement(videosSectionId)}
+        onClick={() => scrollToElement(afterHeroSectionId)}
         className='absolute bottom-6 left-1/2 flex h-14 w-8 -translate-x-1/2 justify-center touch-manipulation md:bottom-8'
       >
         <span className='relative h-full w-px overflow-hidden bg-white/20'>

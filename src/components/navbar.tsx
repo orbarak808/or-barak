@@ -11,6 +11,7 @@ import { useTranslations } from "next-intl";
 import { scrollToElement } from "@/components/home/scroll-handler";
 import { useHeroVisibility } from "@/components/hero-visibility";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
+import { SHOW_LIBRARY, librarySectionId } from "@/lib/content/homepage";
 
 const linkClasses =
   "text-sm font-medium text-[#EDE6D8] transition-colors hover:text-[#D4AF37] focus-visible:text-[#D4AF37]";
@@ -46,6 +47,7 @@ const Navbar = () => {
   // navigation and smooth-scroll instead.
   const navigation = [
     { name: t("nav_home"), section: "home" },
+    ...(SHOW_LIBRARY ? [{ name: t("nav_library"), section: librarySectionId }] : []),
     { name: t("nav_films"), section: "videography" },
     { name: t("nav_photography"), section: "photography" },
     { name: t("nav_about"), section: "about" },

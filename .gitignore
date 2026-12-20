@@ -29,3 +29,13 @@ node_modules
 
 # TypeScript
 tsconfig.tsbuildinfo
+
+# Narration masters from the recording room (large WAVs): kept on this
+# machine, out of git. The site uses public/library/**/narration.m4a.
+content/library/**/recording/
+
+# Unpublished writing: the repo is public, so story texts (and the sentence
+# files built from them) stay on this machine until they're released.
+content/library/road-trip/01-echo-park.he.md
+content/library/road-trip/generated/echo-park.*
+content/library/stories/milim/

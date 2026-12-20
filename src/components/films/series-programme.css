@@ -1,0 +1,17 @@
+/* The programme's progress line: fills once per selection; its end moves the
+   selection on (see series-programme.tsx). */
+.series-progress {
+  transform: scaleX(0);
+  animation-name: series-progress-fill;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes series-progress-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}

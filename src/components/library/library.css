@@ -1,0 +1,225 @@
+/*
+ * Library typography. The Hebrew face (Frank Ruhl Libre) comes from
+ * next/font as --font-frank-ruhl, set on each library page's root.
+ */
+
+.lib-he {
+  font-family: var(--font-frank-ruhl), var(--font-instrument-serif), serif;
+  letter-spacing: 0;
+  font-synthesis-weight: none;
+}
+
+/* The reading column */
+.lib-prose {
+  color: #ede6d8;
+}
+
+.lib-prose[lang="he"] {
+  font-family: var(--font-frank-ruhl), serif;
+  font-weight: 300;
+  font-size: 20px;
+  line-height: 1.85;
+  letter-spacing: 0;
+  text-align: right;
+}
+
+.lib-prose[lang="en"] {
+  font-family: var(--font-instrument-serif), serif;
+  font-size: 19px;
+  line-height: 1.7;
+}
+
+@media (min-width: 640px) {
+  .lib-prose[lang="he"] {
+    font-size: 22px;
+  }
+  .lib-prose[lang="en"] {
+    font-size: 21px;
+  }
+}
+
+.lib-prose p + p {
+  margin-top: 1.1em;
+}
+
+/* The opening paragraph, slightly larger */
+.lib-prose .lib-lead {
+  font-size: 1.12em;
+}
+
+.lib-prose strong {
+  font-weight: 400;
+  color: #fff8ec;
+}
+
+.lib-prose[lang="he"] em {
+  font-style: normal;
+  color: #e8d9b0;
+}
+
+.lib-prose blockquote {
+  border-inline-start: 1px solid rgba(212, 175, 55, 0.45);
+  padding-inline-start: 1.25em;
+  color: #cfc7b8;
+}
+
+.lib-prose blockquote + p,
+.lib-prose p + blockquote,
+.lib-prose blockquote + blockquote {
+  margin-top: 1.1em;
+}
+
+/* Scene headings (`## ...`): a screenplay slug, not a title */
+.lib-prose .lib-scene {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 5.5rem 0 2.25rem;
+  scroll-margin-top: 7rem;
+  color: #d4af37;
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: start;
+}
+
+.lib-prose > .lib-scene:first-child {
+  margin-top: 0;
+}
+
+.lib-scene-number {
+  font-family: var(--font-instrument-sans), sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+}
+
+.lib-scene-title {
+  font-size: 17px;
+  font-weight: 400;
+}
+
+.lib-prose[lang="en"] .lib-scene-title {
+  font-family: var(--font-instrument-sans), sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.lib-scene-rule {
+  flex: 1;
+  height: 1px;
+  background: rgba(212, 175, 55, 0.3);
+}
+
+/* Dialogue: set in from the reading edge, a touch brighter; an exchange
+   holds together as one beat */
+.lib-prose .lib-dialogue {
+  padding-inline-start: 1em;
+  color: #fff8ec;
+}
+
+.lib-prose .lib-dialogue + .lib-dialogue {
+  margin-top: 0.55em;
+}
+
+/* Latin words inside Hebrew text keep their own order */
+.lib-ltr {
+  unicode-bidi: isolate;
+}
+
+/* Narration: every sentence a touch dimmer, the current one brighter */
+.lib-listening .lib-sentence {
+  color: rgba(237, 230, 216, 0.62);
+  cursor: pointer;
+  border-radius: 2px;
+  transition: color 0.4s ease;
+}
+
+.lib-listening .lib-sentence:hover {
+  color: rgba(237, 230, 216, 0.85);
+}
+
+.lib-listening .lib-sentence[aria-current="true"] {
+  color: #fff8ec;
+}
+
+.lib-sentence:focus-visible {
+  outline: 1px solid rgba(212, 175, 55, 0.8);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lib-listening .lib-sentence {
+    transition: none;
+  }
+}
+
+/*
+ * The homepage's featured piece (library-section.tsx)
+ */
+
+/* The image and its scrim fade into the page at the top and bottom */
+.lib-featured-media {
+  --lib-fade: linear-gradient(to bottom, transparent 0%, #000 14%, #000 66%, transparent 100%);
+  mask-image: var(--lib-fade);
+  -webkit-mask-image: var(--lib-fade);
+}
+
+/* A very slow drift: scale and a few pixels of pan, back and forth */
+.lib-drift {
+  animation: lib-drift 24s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes lib-drift {
+  from {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.06) translate3d(-8px, -5px, 0);
+  }
+}
+
+/* Darker on the reading side and at the bottom, where the text sits */
+.lib-featured-scrim {
+  background:
+    linear-gradient(to top, rgba(6, 5, 6, 0.94) 0%, rgba(6, 5, 6, 0.82) 40%, rgba(6, 5, 6, 0.55) 62%, rgba(6, 5, 6, 0.12) 85%),
+    linear-gradient(to bottom, rgba(6, 5, 6, 0.55) 0%, rgba(6, 5, 6, 0) 22%);
+}
+
+@media (min-width: 768px) {
+  .lib-featured-rtl .lib-featured-scrim {
+    background:
+      linear-gradient(to left, rgba(6, 5, 6, 0.86) 0%, rgba(6, 5, 6, 0.62) 38%, rgba(6, 5, 6, 0.18) 72%, rgba(6, 5, 6, 0.05) 100%),
+      linear-gradient(to top, rgba(6, 5, 6, 0.9) 0%, rgba(6, 5, 6, 0) 40%),
+      linear-gradient(to bottom, rgba(6, 5, 6, 0.5) 0%, rgba(6, 5, 6, 0) 20%);
+  }
+  .lib-featured-ltr .lib-featured-scrim {
+    background:
+      linear-gradient(to right, rgba(6, 5, 6, 0.86) 0%, rgba(6, 5, 6, 0.62) 38%, rgba(6, 5, 6, 0.18) 72%, rgba(6, 5, 6, 0.05) 100%),
+      linear-gradient(to top, rgba(6, 5, 6, 0.9) 0%, rgba(6, 5, 6, 0) 40%),
+      linear-gradient(to bottom, rgba(6, 5, 6, 0.5) 0%, rgba(6, 5, 6, 0) 20%);
+  }
+}
+
+/* The letters thin out around the text block, so none sits behind a line at full strength */
+.lib-featured-letters {
+  --lib-hole: radial-gradient(ellipse 95% 38% at 50% 74%, rgba(0, 0, 0, 0.08) 0%, rgba(0, 0, 0, 0.2) 55%, #000 100%);
+  mask-image: var(--lib-hole);
+  -webkit-mask-image: var(--lib-hole);
+}
+
+@media (min-width: 768px) {
+  .lib-featured-rtl .lib-featured-letters {
+    --lib-hole: radial-gradient(ellipse 58% 52% at 68% 58%, rgba(0, 0, 0, 0.06) 0%, rgba(0, 0, 0, 0.2) 55%, #000 100%);
+  }
+  .lib-featured-ltr .lib-featured-letters {
+    --lib-hole: radial-gradient(ellipse 58% 52% at 32% 58%, rgba(0, 0, 0, 0.06) 0%, rgba(0, 0, 0, 0.2) 55%, #000 100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lib-drift {
+    animation: none;
+  }
+}

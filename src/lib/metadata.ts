@@ -11,15 +11,25 @@ export const SITE_URL = "https://www.orbarak.net";
  * file-based image too), so they are built in full here, pointing at the
  * same generated card.
  */
-export async function pageMetadata(pageTitle?: string): Promise<Metadata> {
+export async function pageMetadata(
+  pageTitle?: string,
+  options: {
+    /** Replaces the site description (e.g. a library piece's excerpt) */
+    description?: string;
+    /** A public image path for the share card instead of the site default */
+    image?: string;
+  } = {}
+): Promise<Metadata> {
   const t = await getTranslations();
   const title = pageTitle
     ? `${pageTitle} | ${t("home_hero_name")}`
     : t("site_title");
-  const description = t("site_description");
+  const description = options.description ?? t("site_description");
   // The landing page gets the card from the opengraph-image/twitter-image
   // files directly; pages below it have to name it
-  const shareImage = pageTitle
+  const shareImage = options.image
+    ? { og: [{ url: options.image, alt: pageTitle ?? "" }], twitter: [options.image] }
+    : pageTitle
     ? {
         og: [
           {

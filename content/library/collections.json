@@ -1,0 +1,18 @@
+[
+  {
+    "slug": "road-trip",
+    "title": "Road Trip",
+    "subtitle": "A journal from two years on the road.",
+    "kind": "Journal"
+  },
+  {
+    "slug": "stories",
+    "title": "Short Stories",
+    "kind": "Stories"
+  },
+  {
+    "slug": "essays",
+    "title": "Essays",
+    "kind": "Essays"
+  }
+]

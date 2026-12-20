@@ -1,17 +1,26 @@
 import { Container } from "@/components/ui/container";
 import {
   btsPaVideos,
+  comingSoonFilms,
   executiveProducerVideos,
-  featuredVideos,
+  seriesViews,
   headProducerVideos,
   directedFilmedAndEdited
 } from "@/lib/content/videography";
+import { ComingSoonFilms } from "@/components/films/coming-soon-films";
+import { Typography } from "@/components/ui/typography";
+import { Reveal } from "@/components/ui/scroll-reveal";
 import VideographyHeader from "./header";
 import { VideoGrid } from "./video-grid";
 import { VideoCarousel } from "./video-carousel";
 import { VideoRolesSection } from "./video-roles-section";
 import { getTranslations } from "next-intl/server";
 
+/**
+ * /videography, "Earlier work": the locked films first, one row per series
+ * (the same numbered cards as the homepage), then every released film. Locked films
+ * are left out of every other list, so their urls never reach the browser.
+ */
 const Videography = async () => {
   const t = await getTranslations();
 
@@ -21,20 +30,50 @@ const Videography = async () => {
         <div className='max-w-7xl mx-auto space-y-12 sm:space-y-16 md:space-y-20 lg:space-y-24'>
           <VideographyHeader />
 
-          <div className='max-w-7xl mx-auto space-y-2 sm:space-y-4 md:space-y-6 lg:space-y-12'>
+          {/* Locked: each series first, as on the homepage, numbered */}
+          {seriesViews
+            .filter((series) => series.films.length > 0)
+            .map((series, index) => (
+              <section key={series.slug} className='space-y-6 sm:space-y-8'>
+                <Reveal className='text-center sm:text-left'>
+                  <Typography
+                    variant='h4'
+                    className='uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-medium'
+                  >
+                    <span lang='en'>
+                      {series.title} {series.volume}
+                    </span>
+                    {" · "}
+                    {t("films_coming_soon")}
+                  </Typography>
+                </Reveal>
+                <ComingSoonFilms films={series.films} eager={index === 0} />
+              </section>
+            ))}
+
+          {comingSoonFilms.length > 0 && (
+            <section className='space-y-6 sm:space-y-8'>
+              <Reveal className='text-center sm:text-left'>
+                <Typography
+                  variant='h4'
+                  className='uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-medium'
+                >
+                  {t("films_coming_soon")}
+                </Typography>
+              </Reveal>
+              <ComingSoonFilms films={comingSoonFilms} />
+            </section>
+          )}
+
+          {directedFilmedAndEdited.length > 0 && (
             <section className='space-y-6 sm:space-y-8'>
               <VideoGrid
-                videos={featuredVideos}
+                videos={directedFilmedAndEdited}
                 title={t("videography_subtitle")}
               />
             </section>
+          )}
 
-            {directedFilmedAndEdited.length > 0 && (
-              <section className='space-y-6 sm:space-y-8'>
-                <VideoCarousel videos={directedFilmedAndEdited} />
-              </section>
-            )}
-          </div>
           {headProducerVideos.length > 0 && (
             <section className='space-y-6 sm:space-y-8'>
               <VideoCarousel
