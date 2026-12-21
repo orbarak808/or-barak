@@ -189,14 +189,15 @@ export function SeriesProgramme({
                 />
                 <span
                   className='text-[12px] font-semibold tabular-nums tracking-[0.14em] text-[#D4AF37] transition-opacity duration-500 lg:text-[13px]'
-                  style={{ opacity: active ? 1 : 0.45 }}
+                  // Dimmed, still 4.5:1 against the background
+                  style={{ opacity: active ? 1 : 0.66 }}
                 >
                   {String(film.episode ?? index + 1).padStart(2, "0")}
                 </span>
               </span>
               <span
                 className='font-serif text-[17px] leading-tight text-[#EDE6D8] transition-opacity duration-500 sm:text-[20px] lg:text-[30px]'
-                style={{ opacity: active ? 1 : 0.45 }}
+                style={{ opacity: active ? 1 : 0.52 }}
               >
                 {film.title}
               </span>

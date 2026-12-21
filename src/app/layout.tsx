@@ -5,7 +5,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getLocale } from "next-intl/server";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
-import { OutsideLanding } from "@/components/outside-landing";
+import { MainOutsideLanding, OutsideLanding } from "@/components/outside-landing";
 import { HeroVisibilityProvider } from "@/components/hero-visibility";
 import { HideInWatchMode } from "@/components/story/hide-on-story";
 import { SITE_URL, pageMetadata } from "@/lib/metadata";
@@ -56,13 +56,20 @@ export default async function RootLayout({
     >
       <body className='antialiased bg-[#060506] text-foreground overflow-x-clip'>
         <NextIntlClientProvider messages={messages} locale={locale}>
+          {/* First focusable element on every page */}
+          <a
+            href='#main'
+            className='sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-[100] focus:bg-[#060506] focus:px-4 focus:py-3 focus:text-sm focus:text-[#EDE6D8] focus:outline focus:outline-2 focus:outline-[#D4AF37]'
+          >
+            {(messages as Record<string, string>).skip_to_content}
+          </a>
           <HeroVisibilityProvider>
             <HideInWatchMode>
               <Navbar />
             </HideInWatchMode>
-            <main className='min-h-screen pt-14 sm:pt-16 overflow-x-clip max-w-full'>
+            <MainOutsideLanding className='outline-none min-h-screen pt-14 sm:pt-16 overflow-x-clip max-w-full'>
               {children}
-            </main>
+            </MainOutsideLanding>
             <OutsideLanding>
               <HideInWatchMode>
                 {/* Positioned, so it paints above the story player's

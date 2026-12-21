@@ -5,7 +5,10 @@ import { pageMetadata } from "@/lib/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
-  return pageMetadata(t("films_earlier_work"));
+  return pageMetadata(t("films_earlier_work"), {
+    description: t("meta_videography_description"),
+    path: "/videography"
+  });
 }
 
 const VideographyPage = () => {

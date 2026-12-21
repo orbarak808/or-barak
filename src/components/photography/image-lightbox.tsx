@@ -56,9 +56,11 @@ export function ImageLightbox({
 
   useEffect(() => {
     if (!open || count < 2) return;
+    // Right to left (Hebrew), "next" lies to the left
+    const rtl = document.documentElement.dir === "rtl";
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "ArrowLeft") goToPrevious();
-      else if (e.key === "ArrowRight") goToNext();
+      if (e.key === "ArrowLeft") (rtl ? goToNext : goToPrevious)();
+      else if (e.key === "ArrowRight") (rtl ? goToPrevious : goToNext)();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -112,8 +114,9 @@ export function ImageLightbox({
             touchStartX.current = null;
             if (start === null || count < 2) return;
             const dx = e.changedTouches[0].clientX - start;
-            if (dx > SWIPE_THRESHOLD) goToPrevious();
-            else if (dx < -SWIPE_THRESHOLD) goToNext();
+            const rtl = document.documentElement.dir === "rtl";
+            if (dx > SWIPE_THRESHOLD) (rtl ? goToNext : goToPrevious)();
+            else if (dx < -SWIPE_THRESHOLD) (rtl ? goToPrevious : goToNext)();
           }}
           // A click on the backdrop (anything but the photo and controls)
           // closes the viewer
@@ -138,13 +141,16 @@ export function ImageLightbox({
           />
 
           {count > 1 && (
-            <p className='absolute left-5 top-5 text-sm tabular-nums tracking-[0.12em] text-[#B5AD9F] sm:left-8 sm:top-6'>
+            <p
+              dir='ltr'
+              className='absolute start-5 top-5 text-sm tabular-nums tracking-[0.12em] text-[#B5AD9F] sm:start-8 sm:top-6'
+            >
               {currentIndex + 1} / {count}
             </p>
           )}
 
           <DialogPrimitive.Close
-            className='absolute right-3 top-3 flex h-11 w-11 items-center justify-center text-[#B5AD9F] transition-colors hover:text-[#EDE6D8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/60 rounded-full sm:right-6 sm:top-4'
+            className='absolute end-3 top-3 flex h-11 w-11 items-center justify-center text-[#B5AD9F] transition-colors hover:text-[#EDE6D8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/60 rounded-full sm:end-6 sm:top-4'
             aria-label='Close'
           >
             <Icon name='lucide:x' className='h-6 w-6' />
@@ -156,13 +162,13 @@ export function ImageLightbox({
                 direction='previous'
                 onClick={goToPrevious}
                 aria-label='Previous image'
-                className='absolute left-3 top-1/2 z-10 -translate-y-1/2 sm:left-6'
+                className='absolute start-3 top-1/2 z-10 -translate-y-1/2 sm:start-6 rtl:[&_svg]:rotate-180'
               />
               <ArrowButton
                 direction='next'
                 onClick={goToNext}
                 aria-label='Next image'
-                className='absolute right-3 top-1/2 z-10 -translate-y-1/2 sm:right-6'
+                className='absolute end-3 top-1/2 z-10 -translate-y-1/2 sm:end-6 rtl:[&_svg]:rotate-180'
               />
             </>
           )}

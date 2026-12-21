@@ -68,7 +68,7 @@ const Footer = async ({ className }: FooterProps) => {
           <div className='text-center px-4'>
             <Typography
               variant='caption1'
-              className='sky-text-link text-zinc-500 dark:text-zinc-500 text-sm sm:text-base'
+              className='sky-text-link text-[#787882] dark:text-[#787882] text-sm sm:text-base'
             >
               {t("footer_copyright", { year: currentYear })}
             </Typography>
@@ -76,10 +76,25 @@ const Footer = async ({ className }: FooterProps) => {
 
           <Typography
             variant='caption2'
-            className='sky-text-muted text-zinc-400 dark:text-zinc-600 text-xs sm:text-sm px-4 text-center'
+            className='sky-text-muted text-[#787882] dark:text-[#787882] text-xs sm:text-sm px-4 text-center'
           >
             {t("footer_tagline")}
           </Typography>
+
+          <nav aria-label={t("footer_nav_label")} className='flex items-center gap-6 text-sm'>
+            {[
+              { href: "/privacy", label: t("footer_privacy") },
+              { href: "/accessibility", label: t("footer_accessibility") }
+            ].map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className='sky-text-link inline-flex min-h-[44px] items-center text-zinc-400 underline-offset-4 transition-colors hover:text-zinc-100 hover:underline'
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
         </div>
       </div>
     </footer>

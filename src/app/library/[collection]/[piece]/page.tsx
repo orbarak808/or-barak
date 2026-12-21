@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: PageProps<"/library/[collecti
   const entry = getPiece(collection, piece);
   if (!entry) return {};
   const summary = entry.format === "story" ? entry.summary : entry.piece;
-  return pageMetadata(summary.title, { description: summary.excerpt, image: summary.cover });
+  return pageMetadata(summary.title, { description: summary.excerpt, image: summary.cover, path: `/library/${collection}/${piece}` });
 }
 
 export default async function PiecePage({ params, searchParams }: PageProps<"/library/[collection]/[piece]">) {

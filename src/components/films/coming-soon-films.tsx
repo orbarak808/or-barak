@@ -25,7 +25,12 @@ export async function ComingSoonFilms({
 
   return (
     <Reveal kind='image'>
-      <ul className='-mx-4 flex snap-x snap-mandatory gap-[14px] overflow-x-auto scroll-px-4 px-4 [scrollbar-width:none] sm:-mx-5 sm:scroll-px-5 sm:px-5 md:mx-0 md:grid md:grid-cols-2 md:gap-x-6 md:gap-y-10 md:overflow-visible md:px-0 lg:grid-cols-3 [&::-webkit-scrollbar]:hidden'>
+      {/* On phones a swipe row: focusable, so the keyboard can scroll it */}
+      <ul
+        tabIndex={0}
+        aria-label={t("films_coming_soon")}
+        className='outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/70 md:focus-visible:ring-0 -mx-4 flex snap-x snap-mandatory gap-[14px] overflow-x-auto scroll-px-4 px-4 [scrollbar-width:none] sm:-mx-5 sm:scroll-px-5 sm:px-5 md:mx-0 md:grid md:grid-cols-2 md:gap-x-6 md:gap-y-10 md:overflow-visible md:px-0 lg:grid-cols-3 [&::-webkit-scrollbar]:hidden'
+      >
         {films.map((film, index) => (
           <li
             key={film.poster}

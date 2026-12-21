@@ -39,6 +39,20 @@ const Navbar = () => {
     window.addEventListener("scroll", update, { passive: true });
     return () => window.removeEventListener("scroll", update);
   }, []);
+  // Escape closes the phone menu and hands focus back to its button
+  const menuOpen = mobileMenuOpen.value;
+  const closeMenu = mobileMenuOpen.onFalse;
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      closeMenu();
+      document.getElementById("mobile-menu-button")?.focus();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen, closeMenu]);
+
   const showGlass = !isLanding || scrolled || mobileMenuOpen.value;
 
   // Links target the landing page's sections, so they work from deep pages
@@ -126,9 +140,11 @@ const Navbar = () => {
           <button
             type='button'
             className='md:hidden p-2.5 min-w-[44px] min-h-[44px] rounded-md text-[#EDE6D8] hover:text-[#D4AF37] transition-colors touch-manipulation'
+            id='mobile-menu-button'
             onClick={mobileMenuOpen.onToggle}
             aria-label='Toggle menu'
             aria-expanded={mobileMenuOpen.value}
+            aria-controls='mobile-menu'
           >
             <Icon
               name={mobileMenuOpen.value ? "mdi:close" : "mdi:menu"}
@@ -146,6 +162,7 @@ const Navbar = () => {
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.2 }}
+            id='mobile-menu'
             className='md:hidden'
           >
             <div className='px-4 pt-2 pb-5 space-y-1'>

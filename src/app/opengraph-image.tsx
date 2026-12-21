@@ -5,7 +5,7 @@ import { loadOgFonts } from "@/lib/og-fonts";
 
 // The share image for every page: the hero portrait with the face on the
 // right third, a dark gradient from the left, and the name and role on it
-export const alt = "Or Barak, Filmmaker & Producer";
+export const alt = "Or Barak, Storyteller & Producer";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

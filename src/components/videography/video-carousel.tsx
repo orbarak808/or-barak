@@ -90,6 +90,7 @@ export function VideoCarousel({
         {title && (
           <Typography
             variant='h4'
+            as='h2'
             className='uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-medium
           text-center sm:text-left'
           >

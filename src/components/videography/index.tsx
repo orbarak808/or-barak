@@ -38,6 +38,7 @@ const Videography = async () => {
                 <Reveal className='text-center sm:text-left'>
                   <Typography
                     variant='h4'
+                    as='h2'
                     className='uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-medium'
                   >
                     <span lang='en'>
@@ -56,6 +57,7 @@ const Videography = async () => {
               <Reveal className='text-center sm:text-left'>
                 <Typography
                   variant='h4'
+                  as='h2'
                   className='uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-medium'
                 >
                   {t("films_coming_soon")}

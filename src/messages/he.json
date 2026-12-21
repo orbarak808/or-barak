@@ -1,6 +1,6 @@
 {
-  "site_title": "Or Barak | Filmmaker & Producer",
-  "site_description": "Filmmaker and producer. Short films, documentaries and photography, from concept to final cut.",
+  "site_title": "Or Barak | Storyteller & Producer",
+  "site_description": "Storyteller and producer. Short films, documentaries and photography, from concept to final cut.",
   "site_tagline": "צלם וידאו ובמאי יצירה",
 
   "nav_home": "בית",
@@ -68,7 +68,7 @@
   "social_email": "אימייל",
 
   "home_hero_name": "Or Barak",
-  "home_hero_subtitle": "Filmmaker & Producer",
+  "home_hero_subtitle": "Storyteller & Producer",
   "home_hero_subtitle_detail": "Project management · Systems development",
   "home_hero_headline": "My passion is <em>storytelling.</em>",
   "home_hero_goal": "My goal is to create work that inspires.",
@@ -176,5 +176,24 @@
   "contact_project_type_feature_film": "סרט עלילתי",
   "contact_project_type_music_video": "קליפ מוזיקלי",
   "contact_project_type_corporate": "תאגידי",
-  "contact_project_type_other": "אחר"
+  "contact_project_type_other": "אחר",
+  "contact_form_name_too_long": "Please keep the name under 100 characters",
+  "contact_form_message_too_long": "Please keep the message under 5,000 characters",
+  "contact_form_error": "Your message couldn’t be sent. Please try again in a few minutes, or <email>email me directly</email>.",
+  "contact_form_privacy_notice": "Your details are used only to reply to you. <link>Privacy</link>",
+  "skip_to_content": "Skip to content",
+  "footer_nav_label": "Site information",
+  "footer_privacy": "Privacy",
+  "footer_accessibility": "Accessibility",
+  "legal_eyebrow": "Or Barak",
+  "legal_updated": "Last updated {date}",
+  "not_found_title": "This page doesn’t exist",
+  "not_found_text": "The address may have changed, or the page was never here.",
+  "not_found_home": "Back to the homepage",
+  "meta_videography_description": "Films directed, filmed and edited by Or Barak, and productions he led as producer.",
+  "meta_photography_description": "Photography by Or Barak: frozen moments from the road and behind the camera.",
+  "meta_contact_description": "Get in touch with Or Barak about a film, a production or a collaboration.",
+  "nav_library": "Library",
+  "videography_head_producer_videos": "Head Producer",
+  "contact_social_email": "EMAIL"
 }

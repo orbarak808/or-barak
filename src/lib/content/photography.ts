@@ -19,10 +19,16 @@ export const driveThumbnail = (
 export const driveFileId = (src: string): string | null =>
   src.match(/[?&]id=([A-Za-z0-9_-]+)/)?.[1] ?? null;
 
-// The lightbox's large version of an image; non-Drive srcs are used as-is
+// The lightbox's large version of an image; non-Drive srcs are used as-is.
+// Drive photos go through the site's own image optimizer (like the grids),
+// so the visitor's browser never asks Google for them: a direct request
+// from the browser can come back as a sign-in page instead of the photo.
+// 2048 is one of Next's default device sizes and 75 its default quality.
 export const lightboxSrc = (image: PhotographyImage): string => {
   const id = driveFileId(image.src);
-  return id ? driveThumbnail(id, DRIVE_LIGHTBOX_WIDTH) : image.src;
+  if (!id) return image.src;
+  const large = driveThumbnail(id, DRIVE_LIGHTBOX_WIDTH);
+  return `/_next/image?url=${encodeURIComponent(large)}&w=2048&q=75`;
 };
 
 // Rewrite a Drive `...&id=<fileId>` URL to the thumbnail endpoint. Any src that

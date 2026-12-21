@@ -125,6 +125,8 @@ export function JustifiedGallery({ images }: { images: PhotographyImage[] }) {
                   <JustifiedTile
                     key={image.id}
                     image={image}
+                    // The first photographs are above the fold: no lazy load
+                    eager={images.indexOf(image) < EAGER_TILES}
                     onOpen={(element) => open(image, element)}
                     style={
                       row.justify
@@ -139,6 +141,7 @@ export function JustifiedGallery({ images }: { images: PhotographyImage[] }) {
               <JustifiedTile
                 key={image.id}
                 image={image}
+                eager={images.indexOf(image) < EAGER_TILES}
                 onOpen={(element) => open(image, element)}
                 className='justified-tile--wrap'
               />
@@ -156,13 +159,18 @@ export function JustifiedGallery({ images }: { images: PhotographyImage[] }) {
   );
 }
 
+/** Tiles in the first screenful load right away */
+const EAGER_TILES = 6;
+
 function JustifiedTile({
   image,
+  eager,
   onOpen,
   className,
   style
 }: {
   image: PhotographyImage;
+  eager: boolean;
   onOpen: (element: HTMLElement) => void;
   className?: string;
   style?: React.CSSProperties;
@@ -188,6 +196,7 @@ function JustifiedTile({
         src={image.src}
         alt={image.alt}
         fill
+        loading={eager ? "eager" : "lazy"}
         // Tiles are about row height x aspect ratio wide; the 1.4 leaves room
         // for rows that stretch above the target height
         sizes={`(max-width: 767px) ${Math.round(180 * ratio * 1.4)}px, (max-width: 1023px) ${Math.round(260 * ratio * 1.4)}px, ${Math.round(340 * ratio * 1.4)}px`}

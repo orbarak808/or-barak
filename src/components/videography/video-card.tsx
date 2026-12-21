@@ -89,7 +89,9 @@ export function VideoCard({
         ? {
             role: "button",
             tabIndex: 0,
-            "aria-label": `Play ${video.title}`,
+            // With the title showing, the card's text is its name ("Play"
+            // is added for screen readers); without it, the label carries it
+            ...(showTitle ? {} : { "aria-label": `Play ${video.title}` }),
             onKeyDown: (event: React.KeyboardEvent) => {
               if (event.key === "Enter" || event.key === " ") {
                 event.preventDefault();
@@ -104,7 +106,8 @@ export function VideoCard({
           <>
             <Image
               src={thumbnailSrc}
-              alt={video.title}
+              // The card's name already says which film it is
+              alt=""
               fill
               loading={eager ? "eager" : undefined}
               className="object-cover transition-transform duration-700 group-hover:scale-110"
@@ -113,7 +116,9 @@ export function VideoCard({
                   ? "(max-width: 768px) 100vw, 50vw"
                   : "(max-width: 768px) 100vw, 33vw"
               }
-              unoptimized
+              // Resized and re-encoded by Next's image optimizer: the
+              // 1280px maxresdefault is far larger than any card, and the
+              // visitor's browser no longer contacts YouTube for it
               onLoad={(e) => {
                 // YouTube returns a gray 120x90 placeholder (HTTP 200) when a
                 // video has no maxresdefault, so onError never fires. Detect the
@@ -153,7 +158,7 @@ export function VideoCard({
         {/* Play button overlay */}
         <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
           <div className="w-16 h-16 rounded-full bg-amber-500/90 flex items-center justify-center group-hover:scale-110 transition-transform shadow-lg backdrop-blur-sm">
-            <Icon name="lucide:play" className="w-8 h-8 text-white ml-1" />
+            <Icon name="lucide:play" className="w-8 h-8 text-white ms-1 rtl:-scale-x-100" />
           </div>
         </div>
 
@@ -163,8 +168,10 @@ export function VideoCard({
             <div className="bg-gradient-to-t from-black/90 via-black/50 to-transparent p-4 -m-4 rounded-b-lg">
               <Typography
                 variant="h5"
+                as="p"
                 className="text-white font-sans font-bold mb-2 line-clamp-2 text-sm sm:text-base md:text-lg lg:text-lg"
               >
+                {onClick && <span className="sr-only">Play </span>}
                 {displayTitle}
               </Typography>
               {(year || type) && (

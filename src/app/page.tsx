@@ -25,9 +25,13 @@ import {
 } from "@/lib/content/videography";
 import { getFeaturedPiece, getLibrary } from "@/lib/library/loader";
 import { SHOW_LIBRARY, librarySectionId } from "@/lib/content/homepage";
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+
+// The layout supplies the title, description and share card
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const photoCount = getAllPhotographyImages().length;
 
@@ -43,6 +47,7 @@ export default async function Home() {
     >
       <AtmosphereSky />
       <ScrollRevealProvider>
+        <main id='main' tabIndex={-1} className='outline-none'>
         <section
           id='home'
           data-sky='hero'
@@ -201,6 +206,8 @@ export default async function Home() {
         >
           <Contact className='bg-transparent dark:bg-transparent' />
         </section>
+
+        </main>
 
         {/* The landing page's footer lives inside the sky (the root layout
           skips it here); it ends on the contact stop */}

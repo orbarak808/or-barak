@@ -18,6 +18,8 @@ export async function pageMetadata(
     description?: string;
     /** A public image path for the share card instead of the site default */
     image?: string;
+    /** The page's own path, e.g. "/videography": its canonical address */
+    path?: string;
   } = {}
 ): Promise<Metadata> {
   const t = await getTranslations();
@@ -46,8 +48,10 @@ export async function pageMetadata(
   return {
     title: { absolute: title },
     description,
+    ...(options.path !== undefined && { alternates: { canonical: options.path } }),
     openGraph: {
       type: "website",
+      ...(options.path !== undefined && { url: options.path }),
       siteName: t("home_hero_name"),
       title,
       description,

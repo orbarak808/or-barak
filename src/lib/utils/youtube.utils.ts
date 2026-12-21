@@ -54,7 +54,8 @@ export function isYouTubeUrl(url: string): boolean {
  * Gets YouTube embed URL for a video ID
  */
 export function getYouTubeEmbedUrl(videoId: string, autoplay = false): string {
-  return `https://www.youtube.com/embed/${videoId}${
+  // The privacy-enhanced player: no YouTube cookies until the visitor plays
+  return `https://www.youtube-nocookie.com/embed/${videoId}${
     autoplay ? "?autoplay=1" : ""
   }`;
 }

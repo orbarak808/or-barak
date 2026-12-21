@@ -28,6 +28,7 @@ export function VideoGrid({ videos, title }: VideoGridProps) {
       <Reveal className='text-center sm:text-left'>
         <Typography
           variant='h4'
+          as='h2'
           className='uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-medium'
         >
           {title}

@@ -6,7 +6,7 @@ import { pageMetadata } from "@/lib/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
-  return pageMetadata(t("library_title"), { description: t("library_description") });
+  return pageMetadata(t("library_title"), { description: t("library_description"), path: "/library" });
 }
 
 export default function LibraryPage() {

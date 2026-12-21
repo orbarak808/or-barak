@@ -1,7 +1,6 @@
 "use client";
 
-import * as z from "zod";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Typography } from "@/components/ui/typography";
@@ -13,7 +12,7 @@ import {
   FormField,
   FormItem,
   FormLabel,
-  FormMessage
+  useFormField
 } from "@/components/ui/form";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -25,14 +24,30 @@ import { socialLinks } from "@/lib/content/about";
 import { Reveal } from "@/components/ui/scroll-reveal";
 import { SectionHeading } from "@/components/home/section-heading";
 import { FilmStrips, FilmStripHorizontal } from "./film-strips";
+import {
+  CONTACT_LIMITS,
+  HONEYPOT_FIELD,
+  contactSchema,
+  type ContactFormInput,
+  type ContactFormValues
+} from "@/lib/contact/schema";
+import { OR_CONSTANTS } from "@/lib/constants/or.constants";
+import { getEmailLink } from "@/lib/utils/links.utils";
 
-const contactSchema = z.object({
-  name: z.string().min(1, { message: "Name is required" }),
-  email: z.email({ message: "Please enter a valid email address" }),
-  description: z.string().nullable()
-});
+/** Monotonic clock for the fill-time check; read only in handlers */
+const clock = () => performance.now();
 
-type ContactFormValues = z.infer<typeof contactSchema>;
+/** A field's error, from the shared schema's message key */
+function FieldError() {
+  const t = useTranslations();
+  const { error, formMessageId } = useFormField();
+  if (!error?.message) return null;
+  return (
+    <p id={formMessageId} className='mt-2 text-xs font-medium text-[#F2A7A0]'>
+      {t(error.message)}
+    </p>
+  );
+}
 
 const fieldClasses =
   "bg-transparent dark:bg-transparent border-0 border-b border-[#6B6255] dark:border-[#6B6255] rounded-none px-0 py-3 text-[17px] text-[#EDE6D8] placeholder:text-[#8F887C] focus-visible:ring-0 focus-visible:border-[#D4AF37] dark:focus-visible:border-[#D4AF37] transition-colors font-sans w-full touch-manipulation";
@@ -43,14 +58,26 @@ const labelClasses =
 type ContactProps = {
   /** Merged onto the section; the landing page clears its fill */
   className?: string;
+  /** h1 on the contact page, h2 as a section of the landing page */
+  headingAs?: "h1" | "h2";
 };
 
-const Contact = ({ className }: ContactProps) => {
+const Contact = ({ className, headingAs = "h2" }: ContactProps) => {
   const t = useTranslations();
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
+  // Spam signals: a hidden field people leave empty, and how long the form
+  // has been on screen (people take more than a few seconds)
+  const honeypotRef = useRef<HTMLInputElement>(null);
+  const shownAt = useRef(0);
+  const sending = useRef(false);
 
-  const form = useForm<ContactFormValues>({
+  useEffect(() => {
+    shownAt.current = clock();
+  }, []);
+
+  const form = useForm<ContactFormInput, unknown, ContactFormValues>({
     resolver: zodResolver(contactSchema),
     defaultValues: {
       name: "",
@@ -62,21 +89,29 @@ const Contact = ({ className }: ContactProps) => {
   });
 
   const onSubmit = async (data: ContactFormValues) => {
+    // One submission at a time, even on a fast double click
+    if (sending.current) return;
+    sending.current = true;
     setIsLoading(true);
+    setFailed(false);
 
     try {
-      await createNewLead({
-        name: data.name,
-        email: data.email,
-        description: data.description
+      const result = await createNewLead(data, {
+        honeypot: honeypotRef.current?.value ?? "",
+        elapsedMs: Math.round(clock() - shownAt.current)
       });
-
+      if (!result.ok) {
+        setFailed(true);
+        return;
+      }
       setIsSubmitted(true);
       form.reset();
+      shownAt.current = clock();
       toast.success(t("contact_form_success"));
-    } catch (error) {
-      console.error("Failed to submit lead:", error);
+    } catch {
+      setFailed(true);
     } finally {
+      sending.current = false;
       setIsLoading(false);
     }
   };
@@ -94,6 +129,7 @@ const Contact = ({ className }: ContactProps) => {
       <div className='container mx-auto max-w-lg w-full'>
         <div className='mb-10 space-y-5 text-center'>
           <SectionHeading
+            as={headingAs}
             align='center'
             eyebrow={t("contact_header")}
             title={t("contact_heading")}
@@ -108,7 +144,7 @@ const Contact = ({ className }: ContactProps) => {
         <Reveal>
           <Form {...form}>
             <form
-              onSubmit={form.handleSubmit(onSubmit)}
+              onSubmit={(event) => form.handleSubmit(onSubmit)(event)}
               className='space-y-4 sm:space-y-5'
               noValidate
             >
@@ -136,9 +172,11 @@ const Contact = ({ className }: ContactProps) => {
                         {...field}
                         className={fieldClasses}
                         placeholder=''
+                        autoComplete='name'
+                        maxLength={CONTACT_LIMITS.name}
                       />
                     </FormControl>
-                    <FormMessage className='text-red-400 text-xs' />
+                    <FieldError />
                   </FormItem>
                 )}
               />
@@ -158,9 +196,10 @@ const Contact = ({ className }: ContactProps) => {
                         className={fieldClasses}
                         placeholder=''
                         autoComplete='email'
+                        maxLength={CONTACT_LIMITS.email}
                       />
                     </FormControl>
-                    <FormMessage className='text-red-400 text-xs' />
+                    <FieldError />
                   </FormItem>
                 )}
               />
@@ -178,6 +217,7 @@ const Contact = ({ className }: ContactProps) => {
                         {...field}
                         value={field.value ?? ""}
                         rows={4}
+                        maxLength={CONTACT_LIMITS.message}
                         className={cn(
                           fieldClasses,
                           "py-2 resize-none min-h-[80px] sm:min-h-[100px]"
@@ -185,14 +225,45 @@ const Contact = ({ className }: ContactProps) => {
                         placeholder=''
                       />
                     </FormControl>
-                    <FormMessage className='text-red-400 text-xs' />
+                    <FieldError />
                   </FormItem>
                 )}
               />
 
+              {/* Honeypot: off screen and out of the tab order; bots fill it */}
+              <div aria-hidden='true' className='absolute -left-[10000px] top-auto h-px w-px overflow-hidden'>
+                <label>
+                  Leave this field empty
+                  <input
+                    ref={honeypotRef}
+                    type='text'
+                    name={HONEYPOT_FIELD}
+                    tabIndex={-1}
+                    autoComplete='off'
+                    defaultValue=''
+                  />
+                </label>
+              </div>
+
+              {failed && (
+                <p role='alert' className='text-sm leading-relaxed text-[#F2A7A0]'>
+                  {t.rich("contact_form_error", {
+                    email: (chunks) => (
+                      <a
+                        href={getEmailLink(OR_CONSTANTS.EMAIL)}
+                        className='underline underline-offset-4 hover:text-[#EDE6D8]'
+                      >
+                        {chunks}
+                      </a>
+                    )
+                  })}
+                </p>
+              )}
+
               <Button
                 type='submit'
                 disabled={isLoading}
+                aria-busy={isLoading}
                 className={cn(
                   "w-full border border-[#D4AF37] dark:border-[#D4AF37] bg-transparent dark:bg-transparent hover:bg-[#D4AF37]/10 dark:hover:bg-[#D4AF37]/10 text-[#EDE6D8] font-sans text-[13px] font-semibold uppercase tracking-[0.22em] py-5 sm:py-6 rounded-none transition-colors min-h-[52px] touch-manipulation",
                   "active:bg-[#D4AF37]/20"
@@ -200,13 +271,26 @@ const Contact = ({ className }: ContactProps) => {
               >
                 {isLoading ? (
                   <span className='flex items-center gap-2'>
-                    <span className='animate-spin'>⟳</span>
+                    <span aria-hidden className='animate-spin motion-reduce:animate-none'>⟳</span>
                     {t("contact_form_submit")}
                   </span>
                 ) : (
                   t("contact_form_submit")
                 )}
               </Button>
+
+              <p className='text-center text-[13px] leading-relaxed text-[#A39B8D]'>
+                {t.rich("contact_form_privacy_notice", {
+                  link: (chunks) => (
+                    <Link
+                      href='/privacy'
+                      className='underline decoration-[#D4AF37]/60 underline-offset-4 hover:text-[#EDE6D8]'
+                    >
+                      {chunks}
+                    </Link>
+                  )
+                })}
+              </p>
             </form>
           </Form>
         </Reveal>

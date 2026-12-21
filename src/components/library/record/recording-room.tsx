@@ -12,6 +12,9 @@ import { LevelMeter } from "./level-meter";
 import { Microphone, listInputs } from "./microphone";
 import * as store from "./take-store";
 
+/** Wall-clock time for take ids; only ever called from event handlers */
+const timestamp = () => Date.now();
+
 const DEVICE_KEY = "recording-room:device";
 const TEST_SECONDS = 5;
 const ROOM_TONE_SECONDS = 10;
@@ -150,7 +153,7 @@ export function RecordingRoom({ script, initialStatus }: { script: RecordingScri
               device: take.device,
               marks: take.marks.filter((m) => m.frame <= samples.length)
             }),
-            createdAt: Date.now()
+            createdAt: timestamp()
           });
         }
         await store.liveEnd(take.id);
@@ -258,7 +261,7 @@ export function RecordingRoom({ script, initialStatus }: { script: RecordingScri
     setCount(0);
     setMarksBoth([]);
     setElapsed(0);
-    const id = `${pieceKey}#${sceneIndex + 1}#${Date.now()}`;
+    const id = `${pieceKey}#${sceneIndex + 1}#${timestamp()}`;
     live.current = { id, seq: 0, batch: [], batched: 0 };
     await store.liveStart({
       id,
@@ -330,7 +333,7 @@ export function RecordingRoom({ script, initialStatus }: { script: RecordingScri
     live.current = null;
     const finalMarks = marksRef.current.filter((mark) => mark.frame >= 0);
     const take: store.PendingTake = {
-      id: l?.id ?? `${pieceKey}#${sceneIndex + 1}#${Date.now()}`,
+      id: l?.id ?? `${pieceKey}#${sceneIndex + 1}#${timestamp()}`,
       piece: pieceKey,
       scene: sceneIndex + 1,
       wav: wavBlob(samples),
@@ -341,7 +344,7 @@ export function RecordingRoom({ script, initialStatus }: { script: RecordingScri
         device: m.info.label,
         marks: finalMarks
       }),
-      createdAt: Date.now()
+      createdAt: timestamp()
     };
     // Safe in the browser first, then on disk
     await store.putPending(take);
@@ -378,6 +381,8 @@ export function RecordingRoom({ script, initialStatus }: { script: RecordingScri
     stopPlayback();
     const audio = audioRef.current ?? new Audio();
     audioRef.current = audio;
+    // An event handler driving a media element, not render-time state
+    // eslint-disable-next-line react-hooks/immutability
     audio.src = src;
     audio.currentTime = from;
     setModeBoth("playback");
@@ -430,7 +435,9 @@ export function RecordingRoom({ script, initialStatus }: { script: RecordingScri
 
   // --- keyboard ---
   const handlers = useRef({ startTake, markSentence, undoMark, togglePause, stopTake, stopPlayback, goToScene });
-  handlers.current = { startTake, markSentence, undoMark, togglePause, stopTake, stopPlayback, goToScene };
+  useEffect(() => {
+    handlers.current = { startTake, markSentence, undoMark, togglePause, stopTake, stopPlayback, goToScene };
+  });
   useEffect(() => {
     if (step !== "room") return;
     const onKey = (event: KeyboardEvent) => {

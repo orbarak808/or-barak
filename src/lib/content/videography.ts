@@ -1,11 +1,14 @@
 import { VideoRole } from "@/lib/enums/video-role.enum";
-import { VideoItem } from "@/lib/types/videography";
+import type { LockedVideoItem, VideoItem, VideographyEntry } from "@/lib/types/videography";
 
 // Order matters: every list renders in file order.
 //
 // comingSoon: held back for a later release. The film shows as a locked
-// card (its local poster and title only); its url never leaves the server.
-// To release one, delete its `comingSoon: true` line.
+// card from its local poster and title, and has NO url here: this repository
+// is public, so an unreleased film's YouTube link must never be committed.
+// To release one: replace its `comingSoon: true` line with
+//   url: "https://youtu.be/<id>",
+// (and set the video to Public or Unlisted on YouTube).
 //
 // series: the slug of a FilmSeries below. A series lists its films in
 // episode order; each of those films points back at it.
@@ -44,11 +47,10 @@ export const filmSeries: FilmSeries[] = [
   }
 ];
 
-export const videographyVideos: VideoItem[] = [
+export const videographyVideos: VideographyEntry[] = [
   {
     role: VideoRole.Directed_Filmed_Edited,
     title: "The Booklady",
-    url: "https://youtu.be/vOPwA3h1hss",
     comingSoon: true,
     series: "road-trip-vol-1",
     poster: "/images/films/the-booklady.jpg",
@@ -57,7 +59,6 @@ export const videographyVideos: VideoItem[] = [
   {
     role: VideoRole.Directed_Filmed_Edited,
     title: "Magic",
-    url: "https://youtu.be/djaIqqFDX6U",
     comingSoon: true,
     series: "road-trip-vol-1",
     poster: "/images/films/magic.jpg",
@@ -66,7 +67,6 @@ export const videographyVideos: VideoItem[] = [
   {
     role: VideoRole.Directed_Filmed_Edited,
     title: "Save Cinema",
-    url: "https://youtu.be/OxPKrjwFD3w",
     comingSoon: true,
     series: "road-trip-vol-1",
     poster: "/images/films/save-cinema.jpg"
@@ -74,7 +74,6 @@ export const videographyVideos: VideoItem[] = [
   {
     role: VideoRole.Directed_Filmed_Edited,
     title: "Joe McGovern",
-    url: "https://youtu.be/mUhTr9D3nIk",
     comingSoon: true,
     series: "road-trip-vol-1",
     poster: "/images/films/joe-mcgovern.jpg"
@@ -82,7 +81,6 @@ export const videographyVideos: VideoItem[] = [
   {
     role: VideoRole.Directed_Filmed_Edited,
     title: "Nia Therapeutics",
-    url: "https://youtu.be/_NRFxVC78-Q",
     comingSoon: true,
     series: "road-trip-vol-1",
     poster: "/images/films/nia-therapeutics.jpg"
@@ -90,7 +88,6 @@ export const videographyVideos: VideoItem[] = [
   {
     role: VideoRole.Directed_Filmed_Edited,
     title: "Academic Bridge Fellowship",
-    url: "https://youtu.be/Cj4F1seMxMA",
     comingSoon: true,
     series: "road-trip-vol-1",
     poster: "/images/films/academic-bridge-fellowship.jpg",
@@ -312,8 +309,7 @@ export interface LockedFilm {
   episode?: number;
 }
 
-const lock = ({ title, poster }: VideoItem, episode?: number): LockedFilm => {
-  if (!poster) throw new Error(`"${title}" is comingSoon but has no poster`);
+const lock = ({ title, poster }: LockedVideoItem, episode?: number): LockedFilm => {
   return episode ? { title, poster, episode } : { title, poster };
 };
 
@@ -331,8 +327,7 @@ export const seriesViews: SeriesView[] = filmSeries.map(({ films, ...series }) =
     return { video, episode: index + 1 };
   })
     // A released film leaves the locked row; it plays under Earlier work
-    .filter(({ video }) => video.comingSoon)
-    .map(({ video, episode }) => lock(video, episode))
+    .flatMap(({ video, episode }) => (video.comingSoon ? [lock(video, episode)] : []))
 }));
 
 for (const video of videographyVideos) {
@@ -343,11 +338,10 @@ for (const video of videographyVideos) {
 
 /** Locked films outside any series, stripped to title and poster */
 export const comingSoonFilms: LockedFilm[] = videographyVideos
-  .filter((video) => video.comingSoon && !video.series)
-  .map((video) => lock(video));
+  .flatMap((video) => (video.comingSoon && !video.series ? [lock(video)] : []));
 
 /** Everything that may reach the browser with its url */
-const releasedVideos = videographyVideos.filter((video) => !video.comingSoon);
+const releasedVideos = videographyVideos.filter((video): video is VideoItem => !video.comingSoon);
 
 export const headProducerVideos = releasedVideos.filter(
   (video) => video.role === VideoRole.Head_Producer

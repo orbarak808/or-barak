@@ -5,11 +5,14 @@ import { pageMetadata } from "@/lib/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
-  return pageMetadata(t("contact_title"));
+  return pageMetadata(t("contact_title"), {
+    description: t("meta_contact_description"),
+    path: "/contact"
+  });
 }
 
 const ContactPage = () => {
-  return <Contact />;
+  return <Contact headingAs='h1' />;
 };
 
 export default ContactPage;
