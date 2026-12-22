@@ -175,11 +175,6 @@ export const videographyVideos: VideographyEntry[] = [
     url: "https://youtu.be/IvNEbaLxmY8"
   },
   {
-    role: VideoRole.Directed_Filmed_Edited,
-    title: "Ballerina (Vibe Video)",
-    url: "https://youtu.be/HG_IXNlaHAA"
-  },
-  {
     role: VideoRole.Head_Producer,
     title: "Amir Dadon (Brit Olam - Music Video)",
     url: "https://www.youtube.com/watch?v=88P9rPT5ogs"
