@@ -37,12 +37,12 @@ export const filmSeries: FilmSeries[] = [
     volume: "Vol. 1",
     taglineKey: "series_road_trip_vol_1_tagline",
     films: [
-      "Academic Bridge Fellowship",
       "Nia Therapeutics",
       "Joe McGovern",
       "Magic",
       "Save Cinema",
-      "The Booklady"
+      "The Booklady",
+      "Road Trip"
     ]
   }
 ];
@@ -87,11 +87,11 @@ export const videographyVideos: VideographyEntry[] = [
   },
   {
     role: VideoRole.Directed_Filmed_Edited,
-    title: "Academic Bridge Fellowship",
+    title: "Road Trip",
     comingSoon: true,
     series: "road-trip-vol-1",
-    poster: "/images/films/academic-bridge-fellowship.jpg",
-    thumbnailVersion: 2
+    poster: "/images/films/road-trip.jpg",
+    category: "Short Film"
   },
   {
     role: VideoRole.Directed_Filmed_Edited,
