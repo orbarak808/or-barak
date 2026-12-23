@@ -122,12 +122,10 @@ const nextConfig = (phase: string): NextConfig => ({
     // Images are served as they are: the files in public/ are already sized
     // and compressed, so nothing counts against Vercel's image quota
     unoptimized: true,
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "img.youtube.com"
-      }
-    ]
+    // Vercel keeps answering /_next/image even so: with no local or remote
+    // image allowed, it refuses requests made to that address directly
+    localPatterns: [],
+    remotePatterns: []
   }
 });
 

@@ -156,8 +156,13 @@ async function run(path, name, viewport) {
   await context.close();
 }
 
-const optimizer = await fetch(`${BASE}/_next/image?url=%2Fimages%2Fherophoto.webp&w=640&q=75`);
-check(!optimizer.ok, "the optimizer endpoint is off", String(optimizer.status));
+// Local runs only: on Vercel, a request that got through would use up quota
+if (["localhost", "127.0.0.1", "[::1]"].includes(new URL(BASE).hostname)) {
+  const optimizer = await fetch(`${BASE}/_next/image?url=%2Fimages%2Fherophoto.webp&w=640&q=75`);
+  check(!optimizer.ok, "the optimizer endpoint is off", String(optimizer.status));
+} else {
+  console.log("SKIP the optimizer endpoint is off — checked in local runs only");
+}
 const csp = (await fetch(BASE)).headers.get("content-security-policy") ?? "";
 check(
   csp !== "" && !/drive\.google|lh3\.google|googleusercontent|drive\.usercontent/.test(csp),

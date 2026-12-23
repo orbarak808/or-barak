@@ -303,7 +303,7 @@ The Hebrew is a plain draft for you to rewrite.
 
 **Images:**
 - The unused `hero-bg.jpg` (19.5 MB), `or-1.png` (2.2 MB) and `img-5737.jpg` were deleted on 2026-12-23.
-- Since 2026-12-23 images are served without Vercel's optimizer (`images.unoptimized`): local files are pre-sized WebP, and video thumbnails load straight from YouTube.
+- Since 2026-12-23 images are served without Vercel's optimizer (`images.unoptimized`): local files are pre-sized WebP, and video thumbnails load straight from YouTube. The optimizer's address (`/_next/image`) allows no images, so direct requests to it are refused.
 - **The hero video** already loads poster-first (CSS poster per screen size, `preload="auto"`): mobile 6.3 MB, desktop 8.5 MB. No change.
 
 ---
