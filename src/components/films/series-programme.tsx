@@ -124,11 +124,12 @@ export function SeriesProgramme({
                 key={film.poster}
                 src={film.poster}
                 alt=''
-                fill
-                // All six load together, so a dissolve never meets an empty frame
-                loading='eager'
-                sizes='(max-width: 1023px) 100vw, 58vw'
-                className='object-cover brightness-75 saturate-[.8]'
+                width={1280}
+                height={720}
+                // Lazy, but they share one frame, so all six load together as
+                // it nears the screen and a dissolve never meets an empty one
+                loading='lazy'
+                className='absolute inset-0 h-full w-full object-cover brightness-75 saturate-[.8]'
                 style={{
                   opacity: active ? 1 : 0,
                   transform: active || reducedMotion ? "scale(1)" : "scale(1.03)",

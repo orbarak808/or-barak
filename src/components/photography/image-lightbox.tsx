@@ -5,7 +5,6 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Icon } from "@/components/ui/icon";
 import { ArrowButton } from "@/components/ui/arrow-button";
 import { PhotographyImage } from "@/lib/types/photography";
-import { lightboxSrc } from "@/lib/content/photography";
 
 interface ImageLightboxProps {
   images: PhotographyImage[];
@@ -85,7 +84,7 @@ export function ImageLightbox({
     for (const offset of [-1, 1]) {
       const neighbour = images[(currentIndex + offset + count) % count];
       const img = new window.Image();
-      img.src = lightboxSrc(neighbour);
+      img.src = neighbour.largeSrc;
     }
   }, [open, currentIndex, count, images]);
 
@@ -129,14 +128,19 @@ export function ImageLightbox({
             {title || currentImage.title || currentImage.alt}
           </DialogPrimitive.Title>
 
-          {/* eslint-disable-next-line @next/next/no-img-element -- the large
-              Drive rendition is shown as-is (Next's optimizer can't process
-              the big originals) and must size to its own aspect ratio */}
+          {/* eslint-disable-next-line @next/next/no-img-element -- sizes to its
+              own aspect ratio, set here so its space is held while it loads */}
           <img
             key={currentImage.id}
-            src={lightboxSrc(currentImage)}
+            src={currentImage.largeSrc}
             alt={currentImage.alt}
-            className='block h-auto max-h-[86vh] w-auto max-w-[92vw] object-contain select-none animate-in fade-in-0 duration-300'
+            width={currentImage.width}
+            height={currentImage.height}
+            style={{
+              width: `min(92vw, ${(86 * currentImage.width) / currentImage.height}vh, ${currentImage.width}px)`,
+              aspectRatio: `${currentImage.width} / ${currentImage.height}`
+            }}
+            className='block h-auto object-contain select-none animate-in fade-in-0 duration-300'
             draggable={false}
           />
 

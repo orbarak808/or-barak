@@ -59,9 +59,9 @@ export function ImageCard({
         <Image
           src={image.src}
           alt={image.alt}
-          fill
-          className='object-cover transition-transform duration-700 group-hover:scale-110'
-          sizes='(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw'
+          width={image.width}
+          height={image.height}
+          className='absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110'
         />
         {/* Overlay on hover */}
         <span className='absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300' />

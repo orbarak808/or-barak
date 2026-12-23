@@ -3,11 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { PhotographyImage } from "@/lib/types/photography";
-import {
-  driveFileId,
-  driveThumbnail,
-  filmStripPhotos
-} from "@/lib/content/photography";
+import { filmStripPhotos, filmStripSrc } from "@/lib/content/photography";
 
 /*
  * Two strips of 35mm print stock behind the contact section, one per side,
@@ -22,11 +18,6 @@ import {
 
 // Frames per copy of the column; the copy must be taller than the rail
 const FRAMES_PER_COPY = 20;
-
-const frameSrc = (image: PhotographyImage) => {
-  const id = driveFileId(image.src);
-  return id ? driveThumbnail(id, 400) : image.src;
-};
 
 type StripProps = {
   side: "left" | "right";
@@ -46,15 +37,11 @@ function StripCopy({ photos, firstFrame }: Omit<StripProps, "side">) {
             <span className='film-strip-edge'>
               {i % 4 === 0 ? `OB 26 ▸ ${number}` : number}
             </span>
-            {/* Through the image optimizer, like the galleries: loaded from
-                this site and cached, since Google intermittently blocks
-                Drive thumbnails hotlinked straight into the page */}
             <Image
-              src={frameSrc(photo)}
+              src={filmStripSrc(photo)}
               alt=''
               width={94}
               height={62}
-              sizes='94px'
               className='film-strip-image'
             />
           </div>
@@ -145,11 +132,10 @@ function HorizontalCopy({ firstFrame }: { firstFrame: number }) {
               {i % 4 === 0 ? `OB 26 ▸ ${number}` : number}
             </span>
             <Image
-              src={frameSrc(photo)}
+              src={filmStripSrc(photo)}
               alt=''
               width={94}
               height={62}
-              sizes='94px'
               className='film-strip-image film-strip-h-image'
             />
           </div>

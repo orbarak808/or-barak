@@ -40,7 +40,6 @@ export function VideoGrid({ videos, title }: VideoGridProps) {
             key={video.url}
             video={video}
             index={index}
-            size='small'
             showTitle
             eager={index === 0}
             onClick={() => handleVideoClick(video)}

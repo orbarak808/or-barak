@@ -18,7 +18,6 @@ import { useScrollReveal } from "@/components/ui/scroll-reveal";
 interface VideoCardProps {
   video: VideoItem;
   index?: number;
-  size?: "small" | "large";
   /**
    * Render the title/label overlay. Off for the featured grid, whose
    * thumbnails carry designed titles; on for carousel cards, whose plain
@@ -39,7 +38,6 @@ interface VideoCardProps {
 export function VideoCard({
   video,
   index = 0,
-  size = "small",
   showTitle = false,
   onClick,
   className,
@@ -76,7 +74,8 @@ export function VideoCard({
           })
         : {})}
       className={cn(
-        // 16:9 matches YouTube thumbnails exactly, so object-cover never crops
+        // 16:9, like the films; object-cover trims the black bars that
+        // YouTube's 4:3 thumbnail file adds above and below
         "group relative cursor-pointer overflow-hidden rounded-lg border border-zinc-800 bg-black transition-all duration-300 hover:border-zinc-600 hover:shadow-xl",
         "aspect-video",
         onClick &&
@@ -108,20 +107,14 @@ export function VideoCard({
               src={thumbnailSrc}
               // The card's name already says which film it is
               alt=""
-              fill
+              width={640}
+              height={480}
               loading={eager ? "eager" : undefined}
-              className="object-cover transition-transform duration-700 group-hover:scale-110"
-              sizes={
-                size === "large"
-                  ? "(max-width: 768px) 100vw, 50vw"
-                  : "(max-width: 768px) 100vw, 33vw"
-              }
-              // Resized and re-encoded by Next's image optimizer: the
-              // 1280px maxresdefault is far larger than any card, and the
-              // visitor's browser no longer contacts YouTube for it
+              className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+              // Loaded straight from YouTube
               onLoad={(e) => {
-                // YouTube returns a gray 120x90 placeholder (HTTP 200) when a
-                // video has no maxresdefault, so onError never fires. Detect the
+                // YouTube can answer with a gray 120x90 placeholder when a
+                // video has no sddefault, without onError firing. Detect the
                 // placeholder by its width and fall back to mqdefault, which
                 // always exists for public and unlisted videos and is clean
                 // 16:9 (hqdefault has letterbox bars baked in).

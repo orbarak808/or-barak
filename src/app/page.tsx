@@ -151,11 +151,11 @@ export default async function Home() {
         >
           <div aria-hidden className='about-backdrop'>
             <Image
-              src='/images/herophoto.jpg'
+              src='/images/herophoto.webp'
               alt=''
-              fill
-              sizes='100vw'
-              className='object-cover object-[51%_30%] md:object-[55%_30%]'
+              width={1600}
+              height={899}
+              className='absolute inset-0 h-full w-full object-cover object-[51%_30%] md:object-[55%_30%]'
             />
           </div>
           <Container size='narrow' className='py-12 md:py-16 lg:py-20'>

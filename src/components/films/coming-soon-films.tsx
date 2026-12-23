@@ -41,10 +41,10 @@ export async function ComingSoonFilms({
                 <Image
                   src={film.poster}
                   alt=''
-                  fill
+                  width={1280}
+                  height={720}
                   loading={eager && index < 3 ? "eager" : undefined}
-                  sizes='(max-width: 767px) 74vw, (max-width: 1023px) 50vw, 33vw'
-                  className='object-cover brightness-75 saturate-[.8]'
+                  className='absolute inset-0 h-full w-full object-cover brightness-75 saturate-[.8]'
                 />
                 <span className='absolute top-3 start-3 rounded-sm bg-[rgba(6,5,6,0.55)] px-2 py-1 text-[11px] font-medium uppercase leading-none tracking-[0.2em] text-[#EDE6D8]/90 backdrop-blur-[2px]'>
                   {t("films_coming_soon")}

@@ -9,7 +9,7 @@ interface VideoBase {
   series?: string;
   /**
    * Bump when the thumbnail is updated on YouTube — appended as a query param
-   * to bust YouTube's CDN cache, which can serve a stale maxresdefault.
+   * to bust YouTube's CDN cache, which can serve a stale thumbnail.
    */
   thumbnailVersion?: number;
 }
@@ -28,7 +28,7 @@ export interface VideoItem extends VideoBase {
  */
 export interface LockedVideoItem extends VideoBase {
   comingSoon: true;
-  /** Local still, e.g. "/images/films/magic.jpg" */
+  /** Local still, e.g. "/images/films/magic.webp" */
   poster: string;
   url?: never;
 }

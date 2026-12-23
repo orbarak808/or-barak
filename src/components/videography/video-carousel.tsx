@@ -122,7 +122,6 @@ export function VideoCarousel({
                 <VideoCard
                   video={video}
                   index={index}
-                  size='small'
                   showTitle
                   onClick={() => handleVideoClick(video)}
                 />

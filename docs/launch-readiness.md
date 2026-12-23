@@ -32,7 +32,7 @@ How things were checked:
 | 11 | HSTS `preload`: the apex `orbarak.net` redirect is served by Vercel with its own `max-age=63072000` (no `includeSubDomains; preload`). | MEDIUM | Don't submit to hstspreload.org until the apex response carries `preload` (check after deploy). |
 | 12 | Mobile LCP on the homepage is about 6.2s (lab, throttled). 93% of it is render delay: the hero text's entrance animation. | MEDIUM | Left as is (fixing it changes the look). See §8. |
 | 13 | `script-src` and `style-src` need `'unsafe-inline'` (Next's inline bootstrap without nonces). | LOW | Accepted. A nonce would make every page dynamic. |
-| 14 | `public/images/hero-bg.jpg` (19.5 MB, 6668×4445), `or-1.png` (2.2 MB) and `img-5737.jpg` are referenced nowhere. | LOW | Left for you to decide (not deleted) |
+| 14 | `public/images/hero-bg.jpg` (19.5 MB, 6668×4445), `or-1.png` (2.2 MB) and `img-5737.jpg` are referenced nowhere. | LOW | Deleted 2026-12-23 |
 | 15 | Five default Next files in `public/` (next.svg, vercel.svg, file.svg, globe.svg, window.svg) were unused. | LOW | Removed |
 | 16 | 68 Hebrew strings are still English (3 were missing). | LOW | Placeholders added. Table in §9. |
 
@@ -152,7 +152,7 @@ How things were checked:
 - **Lighthouse:** "Issues" panel empty after the zod fix.
 - **YouTube player:** no requests to the player before a click; the iframe appears only after a click and uses `youtube-nocookie.com` (tested).
 - **What the CSP allows:**
-  - images: self, data:, blob:, img.youtube.com, i.ytimg.com, drive.google.com, *.googleusercontent.com
+  - images: self, data:, blob:, img.youtube.com, i.ytimg.com
   - frames: youtube-nocookie.com, youtube.com
   - everything else: self only
   - `frame-ancestors 'none'`, `base-uri 'self'`, `form-action 'self'`, `object-src 'none'`, `upgrade-insecure-requests`
@@ -302,8 +302,8 @@ The Hebrew is a plain draft for you to rewrite.
 **Left alone:** mobile LCP on home and photography is mostly render delay (93% and 89%). The text and photos fade in with the entrance animation, so changing it would change how the site looks.
 
 **Images:**
-- `public/images` is 23 MB, but 19.5 MB of it is `hero-bg.jpg`, which nothing uses. `or-1.png` (2.2 MB) is also unused.
-- Every image on the site goes through `next/image`, so none needs recompressing.
+- The unused `hero-bg.jpg` (19.5 MB), `or-1.png` (2.2 MB) and `img-5737.jpg` were deleted on 2026-12-23.
+- Since 2026-12-23 images are served without Vercel's optimizer (`images.unoptimized`): local files are pre-sized WebP, and video thumbnails load straight from YouTube.
 - **The hero video** already loads poster-first (CSS poster per screen size, `preload="auto"`): mobile 6.3 MB, desktop 8.5 MB. No change.
 
 ---
@@ -403,4 +403,4 @@ The 3 missing keys now exist in `he.json` with the English value. These keys sho
 6. **Legal review** of /privacy and /accessibility (English and Hebrew), including the cookie-banner conclusion in §5.
 7. **Photo descriptions:** write a short alt text for each gallery photograph.
 8. **Hebrew strings:** write the Hebrew for the keys in §9.
-9. **Unused images:** decide whether to delete `public/images/hero-bg.jpg`, `or-1.png` and `img-5737.jpg`.
+9. **Unused images:** done, deleted on 2026-12-23.

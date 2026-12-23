@@ -24,8 +24,7 @@ import { ImageLightbox } from "./image-lightbox";
 
 const GAP = 8;
 
-const aspect = (image: PhotographyImage) =>
-  image.width && image.height ? image.width / image.height : 1.5;
+const aspect = (image: PhotographyImage) => image.width / image.height;
 
 type Row = { images: PhotographyImage[]; height: number; justify: boolean };
 
@@ -195,14 +194,12 @@ function JustifiedTile({
       <Image
         src={image.src}
         alt={image.alt}
-        fill
+        width={image.width}
+        height={image.height}
         loading={eager ? "eager" : "lazy"}
-        // Tiles are about row height x aspect ratio wide; the 1.4 leaves room
-        // for rows that stretch above the target height
-        sizes={`(max-width: 767px) ${Math.round(180 * ratio * 1.4)}px, (max-width: 1023px) ${Math.round(260 * ratio * 1.4)}px, ${Math.round(340 * ratio * 1.4)}px`}
         onLoad={() => setLoaded(true)}
         className={cn(
-          "object-cover transition-[opacity,filter] duration-500 group-hover:brightness-110",
+          "absolute inset-0 h-full w-full object-cover transition-[opacity,filter] duration-500 group-hover:brightness-110",
           loaded ? "opacity-100" : "opacity-0"
         )}
       />

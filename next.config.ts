@@ -24,10 +24,8 @@ function contentSecurityPolicy(dev: boolean) {
     "default-src 'self'",
     `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
-    // Video thumbnails (YouTube) and the photographs (Google Drive, which
-    // redirects to googleusercontent.com, lh3.google.com or
-    // drive.usercontent.google.com depending on the file)
-    "img-src 'self' data: blob: https://img.youtube.com https://i.ytimg.com https://drive.google.com https://lh3.google.com https://drive.usercontent.google.com https://*.googleusercontent.com",
+    // Everything is local except the video thumbnails (YouTube)
+    "img-src 'self' data: blob: https://img.youtube.com https://i.ytimg.com",
     "font-src 'self' data:",
     "media-src 'self' blob:",
     `connect-src 'self'${dev ? " ws: wss:" : ""}`,
@@ -121,11 +119,10 @@ const nextConfig = (phase: string): NextConfig => ({
     ];
   },
   images: {
+    // Images are served as they are: the files in public/ are already sized
+    // and compressed, so nothing counts against Vercel's image quota
+    unoptimized: true,
     remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "drive.google.com"
-      },
       {
         protocol: "https",
         hostname: "img.youtube.com"

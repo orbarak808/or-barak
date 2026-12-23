@@ -18,20 +18,22 @@ export function getYouTubeVideoId(url: string): string | null {
 
 /**
  * Gets YouTube thumbnail URL for a video ID.
- * Defaults to maxresdefault, which isn't available for every video — use
+ * Uses sddefault (640x480, the 16:9 frame between black bars that a 16:9
+ * object-cover box trims off): sharp enough for every card at about a third
+ * of maxresdefault's weight. It isn't available for every video, so use
  * getYouTubeThumbnailFallback as an onError fallback.
  * `version` busts YouTube's CDN cache, which can keep serving a stale
- * maxresdefault long after a thumbnail is replaced on YouTube.
+ * thumbnail long after a thumbnail is replaced on YouTube.
  */
 export function getYouTubeThumbnail(videoId: string, version?: number): string {
-  return `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg${
+  return `https://img.youtube.com/vi/${videoId}/sddefault.jpg${
     version ? `?v=${version}` : ""
   }`;
 }
 
 /**
  * Gets a YouTube thumbnail URL that exists for every video (mqdefault).
- * Use as an onError fallback when maxresdefault is missing. mqdefault is
+ * Use as an onError fallback when sddefault is missing. mqdefault is
  * clean 16:9, unlike hqdefault which is 4:3 with letterbox bars baked in.
  */
 export function getYouTubeThumbnailFallback(

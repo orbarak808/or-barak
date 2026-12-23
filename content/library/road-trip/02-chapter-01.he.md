@@ -1,7 +1,7 @@
 ---
 title: פרק 01
 number: 2
-cover: cover.jpg
+cover: cover.webp
 lang: he
 published: false
 ---

@@ -57,7 +57,7 @@ export const privacyNotice: Localized = {
         heading: "Films, photographs and Google",
         paragraphs: [
           "The films are hosted on YouTube. A video player loads only when you click a film, and it uses YouTube's privacy-enhanced mode (youtube-nocookie.com). Once a video plays, Google may set cookies and collect information under Google's own privacy policy.",
-          "Film thumbnails and the photographs in the gallery are delivered through this site, so viewing a page does not contact Google. When you open a photograph full size, it is loaded directly from Google Drive, so Google receives technical information such as your IP address."
+          "Film thumbnails are loaded directly from YouTube, so on pages that show them Google receives technical information such as your IP address. The photographs are delivered by this site, including at full size, so viewing them does not contact Google."
         ]
       },
       {
@@ -110,7 +110,7 @@ export const privacyNotice: Localized = {
         heading: "סרטים, תמונות וגוגל",
         paragraphs: [
           "הסרטים מאוחסנים ביוטיוב. נגן הווידאו נטען רק אחרי לחיצה על סרט, ומשתמש במצב הפרטיות המוגברת של יוטיוב (youtube-nocookie.com). ברגע שסרט מתחיל להתנגן, גוגל עשויה להגדיר עוגיות ולאסוף מידע לפי מדיניות הפרטיות שלה.",
-          "תמונות התצוגה של הסרטים והצילומים בגלריה מוגשים דרך האתר עצמו, כך שצפייה בעמוד לא פונה לגוגל. כשפותחים צילום בגודל מלא, הוא נטען ישירות מגוגל דרייב, ולכן גוגל מקבלת מידע טכני כמו כתובת ה-IP."
+          "תמונות התצוגה של הסרטים נטענות ישירות מיוטיוב, ולכן בעמודים שבהם הן מופיעות גוגל מקבלת מידע טכני כמו כתובת ה-IP. הצילומים מוגשים מהאתר עצמו, גם בגודל מלא, כך שצפייה בהם לא פונה לגוגל."
         ]
       },
       {

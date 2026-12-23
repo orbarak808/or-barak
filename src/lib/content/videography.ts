@@ -53,7 +53,7 @@ export const videographyVideos: VideographyEntry[] = [
     title: "The Booklady",
     comingSoon: true,
     series: "road-trip-vol-1",
-    poster: "/images/films/the-booklady.jpg",
+    poster: "/images/films/the-booklady.webp",
     category: "Short Film"
   },
   {
@@ -61,7 +61,7 @@ export const videographyVideos: VideographyEntry[] = [
     title: "Magic",
     comingSoon: true,
     series: "road-trip-vol-1",
-    poster: "/images/films/magic.jpg",
+    poster: "/images/films/magic.webp",
     category: "Short Film"
   },
   {
@@ -69,28 +69,28 @@ export const videographyVideos: VideographyEntry[] = [
     title: "Save Cinema",
     comingSoon: true,
     series: "road-trip-vol-1",
-    poster: "/images/films/save-cinema.jpg"
+    poster: "/images/films/save-cinema.webp"
   },
   {
     role: VideoRole.Directed_Filmed_Edited,
     title: "Joe McGovern",
     comingSoon: true,
     series: "road-trip-vol-1",
-    poster: "/images/films/joe-mcgovern.jpg"
+    poster: "/images/films/joe-mcgovern.webp"
   },
   {
     role: VideoRole.Directed_Filmed_Edited,
     title: "Nia Therapeutics",
     comingSoon: true,
     series: "road-trip-vol-1",
-    poster: "/images/films/nia-therapeutics.jpg"
+    poster: "/images/films/nia-therapeutics.webp"
   },
   {
     role: VideoRole.Directed_Filmed_Edited,
     title: "Road Trip",
     comingSoon: true,
     series: "road-trip-vol-1",
-    poster: "/images/films/road-trip.jpg",
+    poster: "/images/films/road-trip.webp",
     category: "Short Film"
   },
   {
